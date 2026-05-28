@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <title>LIC Customer Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+    /* সার্ভিস কার্ডগুলোর সুন্দর লুকের জন্য */
+    .service-card { transition: all 0.3s ease; }
+    .service-card:hover { transform: translateY(-5px); }
+    
+    /* 🔒 নিশ্চিতভাবে এজেন্ট ইনফো হাইড রাখার জন্য কাস্টম সিএসএস ট্রিক */
+    .agent-nav-hidden { display: none !important; }
+    
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: absolute; left: 0; top: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+  <nav class="bg-blue-900 text-white shadow-xl sticky top-0 z-50 border-b-2 border-yellow-400">
+    <div class="max-w-7xl mx-auto px-4 flex justify-between items-center h-20">
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="showPage('home'); closeMobileMenu();">
+        <img src="https://i.postimg.cc/3rnqKgpK/LIC-Logo.png" alt="LIC Logo" class="h-12 md:h-14 bg-white p-1 rounded-sm shadow-md">
+        <div class="flex flex-col leading-tight">
+          <span class="text-lg md:text-xl font-black tracking-tighter">LIC DIGITAL</span>
+          <span class="text-[9px] md:text-[10px] text-yellow-400 font-bold uppercase tracking-widest">Aapke Saath, Har Kadam</span>
+        </div>
+      </div>
+
+      <div class="hidden md:flex space-x-6 font-semibold items-center" id="publicNav">
+        <button onclick="showPage('home')" class="hover:text-yellow-400 transition cursor-pointer">Home</button>
+        <button onclick="showPage('about')" class="hover:text-yellow-400 transition cursor-pointer">Our Services</button>
+        <button onclick="showPage('register')" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg text-white text-sm font-bold shadow-lg transition transform hover:scale-105 cursor-pointer">Register Client</button>
+        <button onclick="showPage('login')" id="loginNavBtn" class="bg-yellow-500 hover:bg-yellow-600 px-4 py-2 rounded-lg text-blue-900 text-sm font-bold shadow-lg transition cursor-pointer">Agent Login</button>
+      </div>
+
+      <div id="agentNavInfo" class="agent-nav-hidden md:flex items-center space-x-4">
+        <span id="navAgentName" class="text-sm bg-blue-800 border border-blue-400 px-3 py-1.5 rounded-full shadow-inner">Agent Mode</span>
+        <button onclick="logout()" class="bg-red-500 hover:bg-red-600 px-4 py-2 text-xs rounded-lg font-bold transition cursor-pointer">Logout</button>
+      </div>
+
+      <div class="md:hidden flex items-center">
+        <button onclick="toggleMobileMenu()" class="text-white hover:text-yellow-400 focus:outline-none p-2 rounded-lg bg-blue-800/50" id="mobileMenuBtn">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" id="menuIcon">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="hidden md:hidden bg-blue-950 border-t border-blue-800 transition-all duration-300" id="mobileMenuDropdown">
+      <div class="px-4 pt-3 pb-6 space-y-3 font-medium text-center">
+        <button onclick="showPage('home'); toggleMobileMenu();" class="block w-full py-2.5 rounded-lg text-slate-100 hover:bg-blue-900 transition">Home</button>
+        <button onclick="showPage('about'); toggleMobileMenu();" class="block w-full py-2.5 rounded-lg text-slate-100 hover:bg-blue-900 transition">Our Services</button>
+        <button onclick="showPage('register'); toggleMobileMenu();" class="block w-full bg-green-600 py-2.5 rounded-lg text-white font-bold shadow transition">Register Client</button>
+        
+        <div id="mobilePublicGroup" class="pt-2 border-t border-blue-900/50">
+          <button onclick="showPage('login'); toggleMobileMenu();" class="block w-full bg-yellow-500 py-2.5 rounded-lg text-blue-950 font-bold shadow transition">Agent Login</button>
+        </div>
+        
+        <div id="mobileAgentGroup" class="hidden pt-2 border-t border-blue-900/50 space-y-3">
+          <div id="mobileNavAgentName" class="text-xs bg-blue-800/60 py-2 rounded text-yellow-400 font-bold">Agent Mode</div>
+          <button onclick="logout(); toggleMobileMenu();" class="block w-full bg-red-600 py-2.5 rounded-lg text-white font-bold shadow transition">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <section id="home" class="page-section active">
+    <div class="bg-gradient-to-br from-blue-900 via-blue-800 to-blue-700 text-white py-20 px-4 relative overflow-hidden">
+      <div class="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 bg-white/5 rounded-full blur-3xl"></div>
+      <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 bg-yellow-400/10 rounded-full blur-3xl"></div>
+      
+      <div class="max-w-5xl mx-auto text-center relative z-10">
+        <div class="inline-block bg-yellow-400 text-blue-900 px-4 py-1 rounded-full text-xs font-black uppercase mb-6 shadow-lg tracking-widest animate-pulse">Digital India Initiative</div>
+        <h1 class="text-4xl md:text-6xl font-black mb-6 leading-tight drop-shadow-md">
+          LIC Client Digital <br><span class="text-yellow-400">Registration Desk</span>
+        </h1>
+        <p class="text-lg md:text-xl text-blue-100 mb-10 max-w-3xl mx-auto leading-relaxed">
+          Welcome to the next generation of life insurance proposal processing. Empowering agents with zero-paper, high-speed digital data entry with secure media storage.
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center gap-4">
+          <button onclick="showPage('register')" class="bg-green-500 hover:bg-green-600 text-white font-black px-10 py-5 rounded-2xl shadow-2xl transition transform hover:-translate-y-1 text-lg flex items-center justify-center gap-2 cursor-pointer">
+             📝 Start New Registration
+          </button>
+          <button onclick="showPage('login')" class="bg-white/10 hover:bg-white/20 text-white border-2 border-white/30 backdrop-blur-md font-bold px-10 py-5 rounded-2xl shadow-xl transition transform hover:-translate-y-1 text-lg cursor-pointer">
+             Agent Login Panel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 py-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="bg-white p-8 rounded-3xl shadow-lg border-b-4 border-blue-600 hover:shadow-2xl transition group">
+        <div class="text-4xl mb-4 transform group-hover:scale-125 transition duration-300">⚡</div>
+        <h3 class="text-xl font-bold text-blue-900 mb-2">Instant Verification</h3>
+        <p class="text-slate-500 text-sm">Validate Agent IDs and verify credentials in real-time before data transmission to Google Cloud.</p>
+      </div>
+      <div class="bg-white p-8 rounded-3xl shadow-lg border-b-4 border-green-600 hover:shadow-2xl transition group">
+        <div class="text-4xl mb-4 transform group-hover:scale-125 transition duration-300">📸</div>
+        <h3 class="text-xl font-bold text-blue-900 mb-2">Media Optimized</h3>
+        <p class="text-slate-500 text-sm">Automated 1MB image compression for passport photos and signature specimens ensuring fast uploads.</p>
+      </div>
+      <div class="bg-white p-8 rounded-3xl shadow-lg border-b-4 border-yellow-500 hover:shadow-2xl transition group">
+        <div class="text-4xl mb-4 transform group-hover:scale-125 transition duration-300">📄</div>
+        <h3 class="text-xl font-bold text-blue-900 mb-2">One-Click PDF</h3>
+        <p class="text-slate-500 text-sm">Instantly generate professional LIC proposal summaries and share directly via WhatsApp to clients.</p>
+      </div>
+    </div>
+
+    <div class="bg-slate-100 py-12 border-y border-slate-200">
+      <div class="max-w-4xl mx-auto text-center px-4">
+        <h4 class="text-slate-400 font-bold uppercase tracking-widest text-xs mb-6 italic">TRUSTED BY 10,000+ AGENTS ACROSS THE NATION</h4>
+        <div class="flex flex-wrap justify-center items-center gap-10 opacity-60 grayscale hover:grayscale-0 transition duration-500">
+          <img src="https://i.postimg.cc/3rnqKgpK/LIC-Logo.png" class="h-10" alt="LIC Mini Logo">
+          <p class="text-blue-900 font-black text-2xl">Zindagi Ke Saath Bhi...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="page-section max-w-6xl mx-auto px-4 py-16">
+    <div class="text-center mb-12">
+      <div class="inline-block bg-blue-100 text-blue-800 px-4 py-1 rounded-full text-xs font-bold uppercase mb-3 tracking-widest">Portal Features</div>
+      <h2 class="text-3xl md:text-4xl font-black text-blue-900 tracking-tight">আমাদের ডিজিটাল পোর্টালের সুবিধাসমূহ</h2>
+      <p class="text-slate-500 max-w-2xl mx-auto mt-2 text-sm md:text-base">LIC ডিজিটাল ক্লায়েন্ট রেজিস্ট্রেশন ডেস্কের মাধ্যমে এজেন্টরা খুব সহজেই তাদের সমস্ত কাজ সুরক্ষিতভাবে সম্পন্ন করতে পারবেন।</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 service-card">
+        <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center text-2xl mb-4">🛡️</div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">১০০% সুরক্ষিত ডাটাবেস</h3>
+        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">ক্লায়েন্টদের সমস্ত ব্যক্তিগত এবং পলিসি সম্পর্কিত তথ্য সরাসরি গুগল ক্লাউড এবং গুগল শিটসের এনক্রিপ্টেড ডাটাবেসে জমা হয়, যা সম্পূর্ণ নিরাপদ।</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 service-card">
+        <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-2xl mb-4">⚡</div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">ইনস্ট্যান্ট এজেন্ট ভেরিফিকেশন</h3>
+        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">ফর্ম সাবমিট করার আগে শুধুমাত্র এজেন্ট আইডি বা ইউজারনেম দিয়ে "Verify" বাটনে ক্লিক করলে স্বয়ংক্রিয়ভাবে ব্যাকএন্ড থেকে এজেন্টের নাম যাচাই হয়ে যায়।</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 service-card">
+        <div class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center text-2xl mb-4">📉</div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">অটো ইমেজ কম্প্রেশন</h3>
+        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">গ্রাহকের ছবি এবং সিগনেচার আপলোড করার সাথে সাথে সিস্টেম ফাইলটিকে ১MB-র নিচে কমপ্রেস করে নেয়। ফলে ইন্টারনেট স্লো থাকলেও দ্রুত ফর্ম জমা হয়।</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 service-card">
+        <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center text-2xl mb-4">📊</div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">স্মার্ট ড্যাশবোর্ড প্যানেল</h3>
+        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">এজেন্টরা তাদের নির্দিষ্ট আইডি এবং পাসওয়ার্ড দিয়ে লগইন করে পূর্বে সাবমিট করা সকল ক্লায়েন্টের ডেটা একসাথে লেজার আকারে দেখতে ও এডিট করতে পারবেন।</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 service-card">
+        <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center text-2xl mb-4">🖨️</div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">ওয়ান-ক্লিক প্রিন্ট ও পিডিএফ</h3>
+        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">যেকোনো গ্রাহকের ডেটা ড্যাশবোর্ড থেকে এক ক্লিকে প্রিন্ট করা যাবে অথবা সরাসরি স্ট্যান্ডার্ড প্রপোজাল শিট ফরম্যাটে পিডিএফ ডাউনলোড করা যাবে।</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 service-card">
+        <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center text-2xl mb-4">💬</div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">সরাসরি হোয়াটসঅ্যাপ শেয়ার</h3>
+        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">পিডিএফ তৈরি হওয়ার পর একটি বাটনের মাধ্যমেই সরাসরি গ্রাহকের মোবাইল নম্বরে হোয়াটসঅ্যাপ মেসেজ সহ ডিজিটাল রিসিট বা স্টেটমেন্ট পাঠানো সম্ভব।</p>
+      </div>
+    </div>
+    
+    <div class="mt-12 bg-blue-900 rounded-2xl p-8 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+      <div>
+        <h4 class="text-xl font-bold">এখনই কাজ শুরু করতে চান?</h4>
+        <p class="text-blue-200 text-xs md:text-sm mt-1">নতুন ক্লায়েন্টের তথ্য এন্ট্রি করতে নিচের বাটনে ক্লিক করে ফর্ম পেজে চলে যান।</p>
+      </div>
+      <button onclick="showPage('register')" class="bg-yellow-400 hover:bg-yellow-500 text-blue-950 font-black px-6 py-3 rounded-xl shadow transition whitespace-nowrap text-sm cursor-pointer">নতুন রেজিস্ট্রেশন করুন ➡️</button>
+    </div>
+  </section>
+
+  <section id="register" class="page-section max-w-5xl mx-auto px-4 py-8">
+    <div class="bg-white p-6 rounded-xl shadow-lg border-t-4 border-green-600">
+      <div class="mb-6 border-b pb-4">
+        <h2 class="text-2xl font-bold text-slate-900">Client Registration Form</h2>
+        <p class="text-sm text-slate-500">Fill up client details. Agent ID verification is required to submit successfully.</p>
+      </div>
+
+      <form id="clientRegisterForm" onsubmit="handleClientRegister(event)" class="space-y-6 text-slate-700">
+        
+        <div class="bg-amber-50 p-4 rounded-lg border border-amber-200">
+          <label class="block text-xs font-bold text-amber-800 uppercase mb-1">Your Agent ID / Username *</label>
+          <div class="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
+            <div class="relative w-full sm:w-72">
+              <input type="text" id="authAgentId" name="authAgentId" required placeholder="Enter Agent ID" class="block w-full bg-white border border-slate-300 rounded p-2 focus:ring-1 focus:ring-amber-500 outline-none text-sm font-semibold">
+            </div>
+            <button type="button" onclick="verifyAgentId()" id="verifyIdBtn" class="bg-amber-500 hover:bg-amber-600 px-4 py-2 rounded text-slate-950 text-sm font-bold transition shadow-sm whitespace-nowrap cursor-pointer">Verify Agent</button>
+            <span id="verifiedAgentName" class="text-sm font-bold text-green-700 hidden bg-green-50 border border-green-200 px-3 py-1.5 rounded"></span>
+          </div>
+          <p id="verifyError" class="text-red-500 text-xs mt-1 hidden font-semibold">❌ Invalid Agent ID! Please check and try again.</p>
+        </div>
+
+        <h3 class="text-sm font-bold uppercase tracking-wider text-blue-700 border-b pb-1">1. Client Core Profile</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div><label class="text-xs font-medium">Full Name *</label><input type="text" name="name" placeholder="পুরো নাম" required class="w-full border p-2 rounded text-sm"></div>
+          <div>
+            <label class="text-xs font-medium">Mobile No *</label>
+            <input type="tel" pattern="[0-9]{10}" maxlength="10" name="mobileNo" placeholder="মোবাইল নম্বর" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm">
+          </div>
+
+          <div>
+            <label class="text-xs font-medium">Aadhar No</label>
+            <input type="tel" pattern="[0-9]{12}" maxlength="12" name="aadharNo" placeholder="আধার নম্বর" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm">
+          </div>
+
+          <div>
+            <label class="text-xs font-medium">PAN No</label>
+            <input type="text" id="panNoInput" name="panNo" maxlength="10" placeholder="প্যান নম্বর" style="text-transform: uppercase;" class="w-full border p-2 rounded text-sm outline-none transition-all">
+            <p id="panError" class="text-red-500 text-[11px] font-medium mt-1 hidden">ভুল প্যান কার্ড নম্বর! ফরম্যাটটি এমন হতে হবে: ABCDE1234F</p>
+          </div>
+          <div><label class="text-xs font-medium">Date of Birth</label><input type="date" name="dob" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Age</label><input type="number" name="age" placeholder="বয়স" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">DOC Date</label><input type="date" name="docDate" class="w-full border p-2 rounded text-sm"></div>
+          <div>
+            <label class="text-xs font-medium">Gender</label>
+            <select name="gender" class="w-full border p-2 rounded text-sm"><option>Male</option><option>Female</option><option>Other</option></select>
+          </div>
+          <div>
+            <label class="text-xs font-medium">Marital Status</label>
+            <select name="maritalStatus" class="w-full border p-2 rounded text-sm"><option>Unmarried</option><option>Married</option></select>
+          </div>
+          <div><label class="text-xs font-medium">Height</label><input type="text" name="height" placeholder=" উচ্চতা" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Weight</label><input type="text" name="weight" placeholder="ওজন" class="w-full border p-2 rounded text-sm"></div>
+        </div>
+
+        <h3 class="text-sm font-bold uppercase tracking-wider text-blue-700 border-b pb-1">2. Residential Address</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div><label class="text-xs font-medium">Village/Street</label><input type="text" name="village" placeholder="গ্রাম" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Post Office (P.O.)</label><input type="text" name="po" placeholder="পোষ্ট অফিস" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">PIN Code</label><input type="tel" pattern="[0-9]{6}" maxlength="6" name="pin" placeholder="পিন কোড" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Police Station (P.S.)</label><input type="text" name="ps" placeholder="থানা" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">District</label><input type="text" name="district" placeholder="জেলা" class="w-full border p-2 rounded text-sm"></div>
+        </div>
+
+        <h3 class="text-sm font-bold uppercase tracking-wider text-blue-700 border-b pb-1">3. Family Tree & Nominee Details</h3>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div class="col-span-2"><label class="text-xs font-medium">Father Name</label><input type="text" name="fatherName" placeholder="বাবার নাম" class="w-full border p-2 rounded text-sm"></div>
+          <div class="col-span-2"><label class="text-xs font-medium">Father Age</label><input type="number" name="fatherAge" placeholder="বাবার বয়স" class="w-full border p-2 rounded text-sm"></div>
+          <div class="col-span-2"><label class="text-xs font-medium">Mother Name</label><input type="text" name="motherName" placeholder="মায়ের নাম" class="w-full border p-2 rounded text-sm"></div>
+          <div class="col-span-2"><label class="text-xs font-medium">Mother Age</label><input type="number" name="motherAge" placeholder="মায়ের বয়স" class="w-full border p-2 rounded text-sm"></div>
+          <div class="col-span-2"><label class="text-xs font-medium">Spouse Name</label><input type="text" name="spouseName" placeholder="স্বামী/স্ত্রী নাম" class="w-full border p-2 rounded text-sm"></div>
+          <div class="col-span-2"><label class="text-xs font-medium">Spouse Age</label><input type="number" name="spouseAge" placeholder="স্বামী/স্ত্রী বয়স" class="w-full border p-2 rounded text-sm"></div>
+          <div class="col-span-2"><label class="text-xs font-medium">Nominee Name</label><input type="text" name="nomineeName" placeholder="নমিনি নাম" class="w-full border p-2 rounded text-sm"></div>
+          <div class="col-span-2"><label class="text-xs font-medium">Nominee Age</label><input type="number" name="nomineeAge" placeholder="নমিনি বয়স" class="w-full border p-2 rounded text-sm"></div>
+        </div>
+
+        <h3 class="text-sm font-bold uppercase tracking-wider text-blue-700 border-b pb-1">4. Bank & Automatic Debit Parameters</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="text-xs font-medium block mb-1">A/C Holder Name *</label>
+            <input type="text" name="acHolderName" required placeholder="অ্যাকাউন্ট হোল্ডারের নাম" class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="text-xs font-medium block mb-1">Bank Name *</label>
+            <select name="bankName" required class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500">
+              <option value="" disabled selected>Select Bank Name</option>
+              <option value="State Bank of India (SBI)">State Bank of India (SBI)</option>
+              <option value="Punjab National Bank (PNB)">Punjab National Bank (PNB)</option>
+              <option value="Bangiya Gramin Vikash Bank (BGVB)">Bangiya Gramin Vikash Bank (BGVB)</option>
+              <option value="UCO Bank">UCO Bank</option>
+              <option value="Central Bank of India">Central Bank of India</option>
+              <option value="Union Bank of India">Union Bank of India</option>
+              <option value="Canara Bank">Canara Bank</option>
+              <option value="Bank of Baroda (BOB)">Bank of Baroda (BOB)</option>
+              <option value="Bank of India (BOI)">Bank of India (BOI)</option>
+              <option value="Indian Bank">Indian Bank</option>
+              <option value="HDFC Bank">HDFC Bank</option>
+              <option value="ICICI Bank">ICICI Bank</option>
+              <option value="AXIS Bank">AXIS Bank</option>
+              <option value="Bandhan Bank">Bandhan Bank</option>
+              <option value="IDBI Bank">IDBI Bank</option>
+              <option value="Federal Bank">Federal Bank</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-medium block mb-1">IFSC Code *</label>
+            <input type="text" name="ifscCode" required maxlength="11" placeholder="IFSC কোড (১১ ডিজিট)" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')" class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="text-xs font-medium block mb-1">A/C Number *</label>
+            <input type="tel" name="acNo" required placeholder="অ্যাকাউন্ট নম্বর" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="text-xs font-medium block mb-1">A/C Debit Preferred Date *</label>
+            <select name="acDebitDate" required class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500">
+              <option value="" disabled selected>Select Date</option>
+              <option value="07">07</option>
+              <option value="14">14</option>
+              <option value="22">22</option>
+              <option value="28">28</option>
+            </select>
+          </div>
+        </div>
+
+        <h3 class="text-sm font-bold uppercase tracking-wider text-blue-700 border-b pb-1">5. Insurance Policy Plan Structure</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div><label class="text-xs font-medium">Table/Plan No.</label><input type="text" name="tablePlanNo" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Sum Assured</label><input type="text" name="sumAssured" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Premium Paying Term (PPT)</label><input type="text" name="premiumPayingTerm" class="w-full border p-2 rounded text-sm"></div>
+          <div>
+            <label class="text-xs font-medium">Premium Mode</label>
+            <select name="mode" class="w-full border p-2 rounded text-sm"><option>Yly</option><option>Hly</option><option>Qly</option><option>Mly</option></select>
+          </div>
+          <div>
+            <label class="text-xs font-medium">Critical Term Rider</label>
+            <select name="termRider" class="w-full border p-2 rounded text-sm"><option>No</option><option>Yes</option></select>
+          </div>
+          <div><label class="text-xs font-medium">First Year Premium Amount</label><input type="text" name="firstYearPremium" class="w-full border p-2 rounded text-sm"></div>
+        </div>
+
+        <h3 class="text-sm font-bold uppercase tracking-wider text-blue-700 border-b pb-1">6. Other Structural Data</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="text-xs font-medium block mb-1">Education Background *</label>
+            <select name="educationalQualification" required class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500 bg-white">
+              <option value="" disabled selected>Select Education</option>
+              <option value="BELOW MATRIC">BELOW MATRIC (১০ম শ্রেণীর নিচে)</option>
+              <option value="MATRIC / 10TH PASS">MATRIC / 10TH PASS (১০ম শ্রেণী পাস)</option>
+              <option value="HIGHER SECONDARY / 12TH PASS">HIGHER SECONDARY / 12TH PASS (উচ্চ মাধ্যমিক)</option>
+              <option value="DIPLOMA">DIPLOMA (ডিপ্লোমা)</option>
+              <option value="GRADUATE">GRADUATE (স্নাতক / বি.এ/ বি.এসসি/ বি.কম)</option>
+              <option value="POST GRADUATE">POST GRADUATE (স্নাতকোটত্তর / এম.এ)</option>
+              <option value="PROFESSIONAL (DOCTOR/ENGINEER/CA)">PROFESSIONAL (DOCTOR / ENGINEER / CA)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-medium block mb-1">Source of Income *</label>
+            <select name="sourceOfIncome" required class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500 bg-white">
+              <option value="" disabled selected>Select Source of Income</option>
+              <option value="AGRICULTURE">AGRICULTURE (কৃষি কাজ)</option>
+              <option value="BUSINESS / TRADE">BUSINESS / TRADE (ব্যবসা)</option>
+              <option value="SERVICE (GOVERNMENT)">SERVICE (সরকারি চাকরি)</option>
+              <option value="SERVICE (PRIVATE)">SERVICE (বেসরকারি চাকরি)</option>
+              <option value="PROFESSIONAL PRACTICE">PROFESSIONAL PRACTICE (ডাক্তার/উকিল/শিক্ষক)</option>
+              <option value="PENSION / RENTAL INCOME">PENSION / RENTAL INCOME (পেনশন / বাড়ি ভাড়া)</option>
+              <option value="HOUSEWIFE / DEPENDENT">HOUSEWIFE / DEPENDENT (গৃহিণী / নির্ভরশীল)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-medium block mb-1">Annual Income *</label>
+            <select name="annualIncome" required class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500 bg-white">
+              <option value="" disabled selected>Select Annual Income</option>
+              <option value="UP TO 50,000">UP TO ₹50,000 (৫০ হাজার টাকা পর্যন্ত)</option>
+              <option value="50,001 TO 1,00,000">₹50,001 TO ₹1,00,000 (৫০ হাজার থেকে ১ লক্ষ)</option>
+              <option value="1,00,001 TO 1,50,000">₹1,00,001 TO ₹1,50,000 (১ লক্ষ থেকে ১.৫ লক্ষ)</option>
+              <option value="1,50,001 TO 2,50,000">₹1,50,001 TO ₹2,50,000 (১.৫ লক্ষ থেকে ২.৫ লক্ষ)</option>
+              <option value="2,50,001 TO 5,00,000">₹2,50,001 TO ₹5,00,000 (২.৫ লক্ষ থেকে ৫ লক্ষ)</option>
+              <option value="5,00,001 TO 10,00,000">₹5,00,001 TO ₹10,00,000 (৫ লক্ষ থেকে ১০ লক্ষ)</option>
+              <option value="ABOVE 10,00,000">ABOVE ₹10,00,000 (১০ লক্ষ টাকার উপরে)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div><label class="text-xs font-medium">Relation (If Proposer)</label><input type="text" name="relation" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Brother Info</label><input type="text" name="brotherDetails" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Sister Info</label><input type="text" name="sisterDetails" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Children Info</label><input type="text" name="childrenDetails" class="w-full border p-2 rounded text-sm"></div>
+        </div>
+
+        <h3 class="text-sm font-bold uppercase tracking-wider text-blue-700 border-b pb-1">7. Media Attachments (Max 1MB Auto-Compressed)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="p-4 bg-slate-100 rounded-lg border-2 border-dashed border-slate-300">
+            <label class="block text-sm font-bold text-slate-700 mb-2">📷 Client Photograph *</label>
+            <input type="file" accept="image/*" capture="user" onchange="processImageFile(this, 'photoPreview', 'photoBase64')" class="w-full text-xs">
+            <input type="hidden" id="photoBase64" name="clientPhotoBase64">
+            <div class="mt-3 flex justify-center bg-white p-2 rounded border max-h-48 overflow-hidden">
+              <img id="photoPreview" src="" alt="Photo Preview will show here" class="max-h-40 object-contain text-xs text-slate-400">
+            </div>
+          </div>
+
+          <div class="p-4 bg-slate-100 rounded-lg border-2 border-dashed border-slate-300">
+            <label class="block text-sm font-bold text-slate-700 mb-2">✍️ Client Signature *</label>
+            <input type="file" accept="image/*" capture="environment" onchange="processImageFile(this, 'signPreview', 'signBase64')" class="w-full text-xs">
+            <input type="hidden" id="signBase64" name="clientSignBase64">
+            <div class="mt-3 flex justify-center bg-white p-2 rounded border max-h-48 overflow-hidden">
+              <img id="signPreview" src="" alt="Signature Preview will show here" class="max-h-40 object-contain text-xs text-slate-400">
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4">
+          <button type="submit" id="regFormBtn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg text-lg shadow transition cursor-pointer">Submit Client Register</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="login" class="page-section max-w-md mx-auto px-4 py-12">
+    <div class="bg-white p-8 rounded-xl shadow-lg border-t-4 border-blue-600">
+      <div class="text-center mb-6">
+        <h2 class="text-2xl font-bold text-slate-900">Agent Login</h2>
+        <p class="text-sm text-slate-500">Sign in to view and manage your submitted client list</p>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-600">Agent ID / Username</label>
+          <input type="text" id="username" class="mt-1 block w-full border border-slate-300 rounded p-2 focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-600">Password</label>
+          <input type="password" id="password" class="mt-1 block w-full border border-slate-300 rounded p-2 focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <p id="loginError" class="text-red-500 text-xs hidden font-medium">❌ Incorrect ID or Password. Data Access Denied!</p>
+        <button onclick="login()" id="loginBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded transition cursor-pointer">login</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="adminDashboard" class="page-section max-w-7xl mx-auto px-4 py-6">
+    <div class="bg-white p-4 rounded-lg shadow-sm mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-l-4 border-blue-800">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900" id="dashWelcome">Agent Panel</h2>
+        <p class="text-xs text-slate-500" id="dashTeam">Team ID: --</p>
+      </div>
+      <div class="flex space-x-2">
+        <button onclick="showPage('register')" class="bg-green-600 hover:bg-green-700 text-white font-bold px-4 py-2 rounded text-sm transition shadow cursor-pointer">+ Register New Client</button>
+        <button onclick="loadAgentData()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2 rounded text-sm transition cursor-pointer">🔄 Refresh List</button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+      <div class="p-4 bg-slate-100 font-bold text-slate-700 border-b">Your Authenticated Client Ledger Database</div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200">
+          <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+            <tr>
+              <th class="px-4 py-3 text-left">Client Name</th>
+              <th class="px-4 py-3 text-left">Address</th>
+              <th class="px-4 py-3 text-left">Mobile</th>
+              <th class="px-4 py-3 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="dataTableBody" class="divide-y divide-slate-200 text-sm">
+            <tr>
+              <td colspan="4" class="text-center py-6 text-slate-400">No data loaded.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div id="formModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col">
+      <div class="p-4 bg-blue-900 text-white flex justify-between items-center rounded-t-xl">
+        <h3 id="modalTitle" class="text-lg font-bold">Client Management Box</h3>
+        <button onclick="closeModal()" class="text-white hover:text-red-200 text-2xl font-bold px-2 cursor-pointer">&times;</button>
+      </div>
+      <div class="p-6 overflow-y-auto flex-grow">
+        <div id="modalViewContent" class="hidden"></div>
+        <form id="licModalForm" class="space-y-6 text-slate-700">
+          <input type="hidden" id="rowNumField" name="rowNum">
+          <section class="border border-slate-200 rounded-lg p-4">
+          <h4 class="text-xs font-black uppercase tracking-widest text-blue-700 mb-3">Basic Details</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div><label class="text-xs font-medium">Full Name *</label><input type="text" name="name" required class="w-full border p-2 rounded text-sm"></div>
+            <div><label class="text-xs font-medium">Mobile No *</label><input type="tel" name="mobileNo" required class="w-full border p-2 rounded text-sm"></div>
+            <div><label class="text-xs font-medium">Aadhar No</label><input type="tel" pattern="[0-9]{12}" maxlength="12" name="aadharNo" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm"></div>
+            <div><label class="text-xs font-medium">PAN No</label><input type="text" name="panNo" class="w-full border p-2 rounded text-sm"></div>
+            <div><label class="text-xs font-medium">Date of Birth</label><input type="date" name="dob" readonly class="w-full border p-2 rounded text-sm bg-slate-100 text-slate-600 cursor-not-allowed"></div>
+            <div><label class="text-xs font-medium">Age</label><input type="number" name="age" class="w-full border p-2 rounded text-sm"></div>
+            <div><label class="text-xs font-medium">DOC Date</label><input type="date" name="docDate" class="w-full border p-2 rounded text-sm"></div>
+            <div><label class="text-xs font-medium">Gender</label><select name="gender" class="w-full border p-2 rounded text-sm"><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+            <div><label class="text-xs font-medium">Marital Status</label><select name="maritalStatus" class="w-full border p-2 rounded text-sm"><option value="Unmarried">Unmarried</option><option value="Married">Married</option></select></div>
+            <div><label class="text-xs font-medium">Height</label><input type="text" name="height" class="w-full border p-2 rounded text-sm"></div>
+            <div><label class="text-xs font-medium">Weight</label><input type="text" name="weight" class="w-full border p-2 rounded text-sm"></div>
+          </div>
+          </section>
+          <section class="border border-slate-200 rounded-lg p-4">
+          <h4 class="text-xs font-black uppercase tracking-widest text-blue-700 mb-3">Address Details</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div><label class="text-xs font-medium">Village</label><input type="text" name="village" class="w-full border p-2 rounded text-sm"></div>
+            <div><label class="text-xs font-medium">P.O.</label><input type="text" name="po" class="w-full border p-2 rounded text-sm"></div>
+            <div><label class="text-xs font-medium">PIN</label><input type="tel" pattern="[0-9]{6}" maxlength="6" name="pin" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm"></div>
+            <div><label class="text-xs font-medium">P.S.</label><input type="text" name="ps" class="w-full border p-2 rounded text-sm"></div>
+            <div><label class="text-xs font-medium">District</label><input type="text" name="district" class="w-full border p-2 rounded text-sm"></div>
+          </div>
+          </section>
+          <section class="border border-slate-200 rounded-lg p-4">
+          <h4 class="text-xs font-black uppercase tracking-widest text-blue-700 mb-3">Policy Details</h4>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div><label class="text-xs font-medium">Table/Plan No.</label><input type="text" name="tablePlanNo" class="w-full border p-2 rounded text-sm"></div>
+            <div><label class="text-xs font-medium">Sum Assured</label><input type="text" name="sumAssured" class="w-full border p-2 rounded text-sm"></div>
+            <div><label class="text-xs font-medium">PPT</label><input type="text" name="premiumPayingTerm" class="w-full border p-2 rounded text-sm"></div>
+            <div><label class="text-xs font-medium">Mode</label><select name="mode" class="w-full border p-2 rounded text-sm"><option>Yly</option><option>Hly</option><option>Qly</option><option>Mly</option></select></div>
+          </div>
+          </section>
+
+          <section class="border border-slate-200 rounded-lg p-4">
+          <h4 class="text-xs font-black uppercase tracking-widest text-blue-700 mb-3">Documents</h4>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Captured Photo Document</label>
+              <div class="border p-2 bg-slate-50 flex justify-center rounded max-h-40">
+                <img id="modalPhotoView" src="" alt="No Photo Available" class="max-h-36 object-contain">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Captured Signature Document</label>
+              <div class="border p-2 bg-slate-50 flex justify-center rounded max-h-40">
+                <img id="modalSignView" src="" alt="No Signature Available" class="max-h-36 object-contain">
+              </div>
+            </div>
+          </div>
+          </section>
+          <div id="extraEditFields" class="space-y-4"></div>
+        </form>
+      </div>
+      <div class="p-4 bg-slate-100 rounded-b-xl flex flex-wrap justify-between gap-2">
+        <div class="flex space-x-2">
+          <button id="modalEditBtn" onclick="enableModalEdit()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 text-xs rounded transition cursor-pointer">Edit</button>
+          <button id="modalPrintBtn" onclick="printSingleRecord()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 text-xs rounded transition cursor-pointer">🖨️ Print</button>
+                    <div class="relative">
+            <button id="modalShareBtn" onclick="toggleShareMenu()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 text-xs rounded transition cursor-pointer">Share</button>
+            <div id="shareMenu" class="hidden absolute bottom-full left-0 mb-2 w-44 bg-white border border-slate-200 rounded shadow-lg overflow-hidden z-20 text-xs">
+              <button onclick="downloadClientPdf()" class="block w-full text-left px-4 py-2 hover:bg-slate-100 text-slate-700 font-bold">Download PDF</button>
+              <button onclick="sharePdfViaWhatsApp()" class="block w-full text-left px-4 py-2 hover:bg-slate-100 text-slate-700 font-bold">WhatsApp</button>
+              <button onclick="shareWithDevice()" class="block w-full text-left px-4 py-2 hover:bg-slate-100 text-slate-700 font-bold">Device Share</button>
+            </div>
+          </div>
+        </div>
+        <div class="flex space-x-2">
+          <button onclick="closeModal()" class="bg-slate-400 hover:bg-slate-500 text-white font-bold px-4 py-2 text-xs rounded transition cursor-pointer">Cancel</button>
+          <button id="modalSaveBtn" onclick="submitModalEditForm()" class="bg-green-600 hover:bg-green-700 text-white font-bold px-5 py-2 text-xs rounded transition shadow cursor-pointer">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="printArea" class="hidden bg-white text-black max-w-4xl mx-auto"></div>
+
+  <script src="index.js"></script>
+</body>
+</html>
