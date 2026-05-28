@@ -4,7 +4,7 @@
   <base target="_top">
   <meta charset="UTF-8">
   <title>LIC Customer Portal</title>
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     .page-section { display: none; }
@@ -17,9 +17,21 @@
     .agent-nav-hidden { display: none !important; }
     
     @media print {
+      @page { size: A4; margin: 10mm; }
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
       #printArea { position: absolute; left: 0; top: 0; width: 100%; }
+      .pdf-keep-together { break-inside: avoid; page-break-inside: avoid; }
+      .pdf-page-break-before { break-before: page; page-break-before: always; }
+      #printArea.print-mode .pdf-document { padding: 24px !important; font-size: 12px !important; line-height: 1.28 !important; }
+      #printArea.print-mode .pdf-page { padding: 24px !important; }
+      #printArea.print-mode .pdf-title { font-size: 24px !important; }
+      #printArea.print-mode .pdf-subtitle { font-size: 12px !important; }
+      #printArea.print-mode .pdf-client-name { font-size: 20px !important; }
+      #printArea.print-mode .pdf-section-heading { font-size: 11px !important; padding: 7px 10px !important; }
+      #printArea.print-mode .pdf-section-body { font-size: 11px !important; padding: 10px !important; }
+      #printArea.print-mode .pdf-detail-row { padding-top: 3px !important; padding-bottom: 3px !important; gap: 10px !important; }
+      #printArea.print-mode .pdf-signature-row { margin-top: 40px !important; font-size: 11px !important; }
     }
   </style>
 </head>
@@ -113,6 +125,38 @@
         <div class="text-4xl mb-4 transform group-hover:scale-125 transition duration-300">📄</div>
         <h3 class="text-xl font-bold text-blue-900 mb-2">One-Click PDF</h3>
         <p class="text-slate-500 text-sm">Instantly generate professional LIC proposal summaries and share directly via WhatsApp to clients.</p>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 pb-16">
+      <div class="bg-white border border-blue-100 shadow-xl rounded-2xl overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr]">
+          <div class="p-8 md:p-10">
+            <p class="text-xs font-black uppercase tracking-widest text-blue-700 mb-3">Agent Onboarding Support</p>
+            <h2 class="text-2xl md:text-3xl font-black text-blue-950 leading-tight mb-4">New agent data setup and portal support</h2>
+            <p class="text-slate-600 text-sm md:text-base leading-relaxed max-w-2xl">
+              If any new LIC agent wants to keep client data in this digital portal, please send a WhatsApp message with agent details. Our support team will help with agent ID, username setup, and secure data access.
+            </p>
+            <div class="mt-6 flex flex-col sm:flex-row gap-3">
+              <a href="https://wa.me/919064899089?text=I%20want%20to%20set%20up%20new%20agent%20data%20in%20LIC%20Client%20Digital%20Portal." target="_blank" rel="noopener" class="inline-flex items-center justify-center bg-green-600 hover:bg-green-700 text-white font-black px-6 py-3 rounded-lg shadow transition text-sm">
+                WhatsApp: 9064899089
+              </a>
+              <a href="mailto:licclintdata@gmail.com" class="inline-flex items-center justify-center bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 font-black px-6 py-3 rounded-lg transition text-sm">
+                licclintdata@gmail.com
+              </a>
+            </div>
+          </div>
+          <div class="bg-blue-950 text-white p-8 md:p-10 flex flex-col justify-center">
+            <div class="border border-white/15 rounded-xl p-5 bg-white/5">
+              <p class="text-yellow-300 text-xs font-black uppercase tracking-widest mb-3">Required For Setup</p>
+              <ul class="space-y-3 text-sm text-blue-50">
+                <li class="flex gap-3"><span class="font-black text-yellow-300">01</span><span>Agent name and LIC agent ID</span></li>
+                <li class="flex gap-3"><span class="font-black text-yellow-300">02</span><span>Preferred username for dashboard login</span></li>
+                <li class="flex gap-3"><span class="font-black text-yellow-300">03</span><span>Mobile number for WhatsApp support</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -431,7 +475,12 @@
     </div>
 
     <div class="bg-white rounded-lg shadow overflow-hidden">
-      <div class="p-4 bg-slate-100 font-bold text-slate-700 border-b">Your Authenticated Client Ledger Database</div>
+      <div class="p-4 bg-slate-100 border-b flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="font-bold text-slate-700">Your Authenticated Client Ledger Database</div>
+        <div class="w-full md:w-80">
+          <input id="clientSearchInput" type="search" oninput="renderAgentTable()" placeholder="Search by client name" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+        </div>
+      </div>
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-200">
           <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
@@ -522,14 +571,7 @@
         <div class="flex space-x-2">
           <button id="modalEditBtn" onclick="enableModalEdit()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 text-xs rounded transition cursor-pointer">Edit</button>
           <button id="modalPrintBtn" onclick="printSingleRecord()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 text-xs rounded transition cursor-pointer">🖨️ Print</button>
-                    <div class="relative">
-            <button id="modalShareBtn" onclick="toggleShareMenu()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 text-xs rounded transition cursor-pointer">Share</button>
-            <div id="shareMenu" class="hidden absolute bottom-full left-0 mb-2 w-44 bg-white border border-slate-200 rounded shadow-lg overflow-hidden z-20 text-xs">
-              <button onclick="downloadClientPdf()" class="block w-full text-left px-4 py-2 hover:bg-slate-100 text-slate-700 font-bold">Download PDF</button>
-              <button onclick="sharePdfViaWhatsApp()" class="block w-full text-left px-4 py-2 hover:bg-slate-100 text-slate-700 font-bold">WhatsApp</button>
-              <button onclick="shareWithDevice()" class="block w-full text-left px-4 py-2 hover:bg-slate-100 text-slate-700 font-bold">Device Share</button>
-            </div>
-          </div>
+          <button id="modalShareBtn" onclick="shareViaWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 text-xs rounded transition cursor-pointer">WhatsApp</button>
         </div>
         <div class="flex space-x-2">
           <button onclick="closeModal()" class="bg-slate-400 hover:bg-slate-500 text-white font-bold px-4 py-2 text-xs rounded transition cursor-pointer">Cancel</button>
@@ -541,6 +583,887 @@
 
   <div id="printArea" class="hidden bg-white text-black max-w-4xl mx-auto"></div>
 
-  <script src="index.js"></script>
+  <script>
+
+        // ফর্মের নির্দিষ্ট ফিল্ডে টাইপ করার সাথে সাথে বড় হাতের অক্ষরে কনভার্ট করার লজিক
+    document.addEventListener("input", function (e) {
+      if (e.target.tagName === "INPUT" && (e.target.type === "text" || e.target.type === "email") || e.target.tagName === "TEXTAREA") {
+        // এজেন্ট আইডি এবং পাসওয়ার্ড ফিল্ড বাদে বাকি সব ক্যাপিটাল লেটার হবে
+        if (e.target.id !== "username" && e.target.id !== "password" && e.target.id !== "authAgentId") {
+          e.target.value = e.target.value.toUpperCase();
+        }
+      }
+    });
+
+    let globalAgentId = "";
+    let cachedAgentRecords = [];
+    let isAgentVerified = false;
+    let currentModalIndex = -1;
+    let APPS_SCRIPT_WEB_APP_URL = localStorage.getItem("LIC_APPS_SCRIPT_WEB_APP_URL") || "https://script.google.com/macros/s/AKfycbycL7em0vtxOExSzGfrqVUnE52-RkFFa5DTRmk5WGqLGn9ovdR-RRBo3nElnwUL-qyT/exec";
+
+    function isGoogleScriptRuntime() {
+      return typeof google !== "undefined" && google.script && google.script.run;
+    }
+
+    function callServer(functionName, ...args) {
+      if (isGoogleScriptRuntime()) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject)[functionName](...args);
+        });
+      }
+
+      if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.includes("PASTE_YOUR")) {
+        APPS_SCRIPT_WEB_APP_URL = prompt("Paste your deployed Apps Script Web App URL:");
+        if (APPS_SCRIPT_WEB_APP_URL) {
+          APPS_SCRIPT_WEB_APP_URL = APPS_SCRIPT_WEB_APP_URL.trim();
+          localStorage.setItem("LIC_APPS_SCRIPT_WEB_APP_URL", APPS_SCRIPT_WEB_APP_URL);
+        }
+      }
+
+      if (!APPS_SCRIPT_WEB_APP_URL) {
+        return Promise.reject(new Error("Apps Script Web App URL is required to send data from a local browser."));
+      }
+
+      return fetch(APPS_SCRIPT_WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: functionName, args })
+      })
+      .then(response => {
+        if (!response.ok) throw new Error("Server request failed: " + response.status);
+        return response.text();
+      })
+      .then(text => {
+        const data = JSON.parse(text);
+        if (data && data.success === false && data.error) throw new Error(data.error);
+        return data && Object.prototype.hasOwnProperty.call(data, "result") ? data.result : data;
+      });
+    }
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+      const activeSec = document.getElementById(pageId);
+      if(activeSec) activeSec.classList.add('active');
+      window.scrollTo(0,0);
+    }
+
+    // 📱 মোবাইল মেনু ওপেন এবং ক্লোজ করার লজিক (Escapes fixed)
+    function toggleMobileMenu() {
+      const dropdown = document.getElementById("mobileMenuDropdown");
+      const icon = document.getElementById("menuIcon");
+      
+      if (dropdown.classList.contains("hidden")) {
+        dropdown.classList.remove("hidden");
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />';
+      } else {
+        closeMobileMenu();
+      }
+    }
+
+    function closeMobileMenu() {
+      const dropdown = document.getElementById("mobileMenuDropdown");
+      const icon = document.getElementById("menuIcon");
+      if(dropdown && icon) {
+        dropdown.classList.add("hidden");
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16" />';
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function normalizeDateInput(value) {
+      if (!value) return "";
+      const text = String(value).trim();
+      const isoMatch = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+
+      const indianMatch = text.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+      if (indianMatch) {
+        const dd = indianMatch[1].padStart(2, "0");
+        const mm = indianMatch[2].padStart(2, "0");
+        return `${indianMatch[3]}-${mm}-${dd}`;
+      }
+
+      const parsed = new Date(text);
+      if (Number.isNaN(parsed.getTime())) return "";
+      const yyyy = parsed.getFullYear();
+      const mm = String(parsed.getMonth() + 1).padStart(2, "0");
+      const dd = String(parsed.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function formatDateDisplay(value) {
+      const normalized = normalizeDateInput(value);
+      if (!normalized) return "---";
+      const parts = normalized.split("-");
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+
+    function cleanValue(value) {
+      return value == null || value === "" ? "---" : value;
+    }
+
+    function formatAddress(row) {
+      return [row.village, row.po, row.ps, row.district, row.pin]
+        .filter(Boolean)
+        .join(", ") || "---";
+    }
+
+    // 🔍 শুধুমাত্র এজেন্ট আইডি ভেরিফাই করার ফাংশন
+    function verifyAgentId() {
+      const agentId = document.getElementById("authAgentId").value.trim();
+      const verifyBtn = document.getElementById("verifyIdBtn");
+      const nameSpan = document.getElementById("verifiedAgentName");
+      const errPara = document.getElementById("verifyError");
+
+      if (!agentId) { alert("Please enter an Agent ID first."); return; }
+
+      verifyBtn.innerText = "Checking...";
+      verifyBtn.disabled = true;
+      errPara.classList.add("hidden");
+      nameSpan.classList.add("hidden");
+
+      callServer("verifyAgentIdOnly", agentId).then(function(response) {
+        verifyBtn.disabled = false;
+        verifyBtn.innerText = "Verify Agent";
+
+        if (response.success) {
+          isAgentVerified = true;
+          document.getElementById("authAgentId").value = response.username || agentId;
+          nameSpan.innerText = "👤 Verified Agent: " + response.agentName;
+          nameSpan.classList.remove("hidden");
+        } else {
+          isAgentVerified = false;
+          errPara.classList.remove("hidden");
+        }
+      }).catch(function(error) {
+        verifyBtn.disabled = false;
+        verifyBtn.innerText = "Verify Agent";
+        isAgentVerified = false;
+        errPara.classList.remove("hidden");
+        alert(error.message || "Unable to verify agent.");
+      });
+    }
+
+    // 📷 ছবি রিসাইজ ও ১ মেগাবাইটের নিচে কম্প্রেস করার লজিক
+    function processImageFile(input, previewId, hiddenInputId) {
+      const file = input.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+
+          const MAX_WIDTH = 800;
+          const MAX_HEIGHT = 800;
+          if (width > height) {
+            if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
+          } else {
+            if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; }
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+          
+          document.getElementById(previewId).src = dataUrl;
+          document.getElementById(hiddenInputId).value = dataUrl;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // কাস্টমার রেজিস্ট্রেশন সাবমিশন লজিক
+    function handleClientRegister(e) {
+      e.preventDefault();
+      
+      if(!isAgentVerified) {
+        alert("❌ Please verify your Agent ID before submitting the form!");
+        return;
+      }
+
+      const btn = document.getElementById("regFormBtn");
+      btn.innerText = "Validating & Uploading Secure Sync...";
+      btn.disabled = true;
+
+      const form = document.getElementById("clientRegisterForm");
+      const formData = {};
+      new FormData(form).forEach((value, key) => formData[key] = value);
+
+      callServer("registerClientData", formData).then(function(status) {
+        btn.innerText = "Submit Client Register";
+        btn.disabled = false;
+        
+        if(status === "Success") {
+          alert("সফলভাবে জমা হয়েছে।");
+          form.reset();
+          document.getElementById('photoPreview').src = "";
+          document.getElementById('signPreview').src = "";
+          document.getElementById('verifiedAgentName').classList.add("hidden");
+          isAgentVerified = false;
+          showPage('home');
+        } else if(status === "Auth_Failed" || status === "Agent_Not_Found") {
+          alert("❌ Error: Invalid Agent Username or Unauthorized access.");
+        } else {
+          alert("System Error: " + status);
+        }
+      }).catch(function(error) {
+        btn.innerText = "Submit Client Register";
+        btn.disabled = false;
+        alert(error.message || "System Error while submitting data.");
+      });
+    }
+
+    // ড্যাশবোর্ড এডমিন লগইন
+    function login() {
+      const user = document.getElementById("username").value;
+      const pass = document.getElementById("password").value;
+      const btn = document.getElementById("loginBtn");
+      
+      if(!user || !pass) { alert("Input parameters required."); return; }
+      btn.innerText = "Connecting...";
+      btn.disabled = true;
+
+      callServer("verifyAgent", user, pass).then(function(response) {
+        btn.innerText = "Verify & Open Admin Panel";
+        btn.disabled = false;
+        
+        if(response.success) {
+          globalAgentId = response.username || user.trim();
+          document.getElementById("publicNav").classList.add("hidden");
+          
+          const agentNav = document.getElementById("agentNavInfo");
+          agentNav.classList.remove("agent-nav-hidden");
+          
+          document.getElementById("navAgentName").innerText = "👤 " + response.agentName;
+          document.getElementById("dashWelcome").innerText = "Welcome, " + response.agentName;
+          document.getElementById("dashTeam").innerText = "Team ID: " + response.teamCode;
+          
+          document.getElementById("mobilePublicGroup").classList.add("hidden");
+          document.getElementById("mobileAgentGroup").classList.remove("hidden");
+          document.getElementById("mobileNavAgentName").innerText = "👤 " + response.agentName;
+          
+          showPage('adminDashboard');
+          loadAgentData();
+        } else {
+          document.getElementById("loginError").classList.remove("hidden");
+        }
+      }).catch(function(error) {
+        btn.innerText = "Verify & Open Admin Panel";
+        btn.disabled = false;
+        document.getElementById("loginError").classList.remove("hidden");
+        alert(error.message || "Unable to login.");
+      });
+    }
+
+    // ডেটা লোড করা
+    function loadAgentData() {
+      const tbody = document.getElementById("dataTableBody");
+      tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-blue-600 font-medium">Fetching secure ledgers...</td></tr>';
+
+      return callServer("getAgentData", globalAgentId).then(function(rows) {
+        cachedAgentRecords = rows || [];
+        const searchInput = document.getElementById("clientSearchInput");
+        if (searchInput) searchInput.value = "";
+        renderAgentTable();
+      }).catch(function(error) {
+        cachedAgentRecords = [];
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-red-500 font-medium">Unable to load data.</td></tr>';
+        alert(error.message || "Unable to load agent data.");
+      });
+    }
+
+    function renderAgentTable() {
+      const tbody = document.getElementById("dataTableBody");
+      const searchInput = document.getElementById("clientSearchInput");
+      const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+
+      if(cachedAgentRecords.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-slate-400">No client data linked to your Agent ID.</td></tr>';
+        return;
+      }
+
+      const filteredRecords = cachedAgentRecords
+        .map((row, index) => ({ row, index }))
+        .filter(item => String(item.row.name || "").toLowerCase().includes(query));
+
+      if(filteredRecords.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-slate-400">No client found for this name.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = "";
+      filteredRecords.forEach(({ row, index }) => {
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-3 border-b font-bold text-slate-900">${escapeHtml(cleanValue(row.name))}</td>
+            <td class="px-4 py-3 border-b text-xs text-slate-600">${escapeHtml(formatAddress(row))}</td>
+            <td class="px-4 py-3 border-b">${escapeHtml(cleanValue(row.mobileNo))}</td>
+            <td class="px-4 py-3 border-b text-center">
+              <button onclick="viewRecord(${index})" class="bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold px-3 py-1.5 text-xs rounded cursor-pointer">View</button>
+            </td>
+          </tr>`;
+      });
+    }
+
+    const FIELD_LABELS = {
+      timestamp: "Entry Date", authAgentId: "Agent ID", name: "Client Name", mobileNo: "Mobile Number",
+      aadharNo: "Aadhaar No", panNo: "PAN No", dob: "Date of Birth", age: "Age", docDate: "DOC Date",
+      gender: "Gender", maritalStatus: "Marital Status", height: "Height", weight: "Weight",
+      village: "Village/Street", po: "Post Office", pin: "PIN Code", ps: "Police Station", district: "District",
+      fatherName: "Father Name", fatherAge: "Father Age", motherName: "Mother Name", motherAge: "Mother Age",
+      spouseName: "Spouse Name", spouseAge: "Spouse Age", nomineeName: "Nominee Name", nomineeAge: "Nominee Age",
+      acHolderName: "Account Holder Name", bankName: "Bank Name", ifscCode: "IFSC Code", acNo: "Account No",
+      acDebitDate: "Debit Date", tablePlanNo: "Plan/Table No", sumAssured: "Sum Assured", premiumPayingTerm: "PPT",
+      mode: "Mode", termRider: "Term Rider", firstYearPremium: "First Year Premium",
+      educationalQualification: "Educational Qualification", sourceOfIncome: "Source of Income", annualIncome: "Annual Income",
+      relation: "Relation", brotherDetails: "Brother Details", sisterDetails: "Sister Details", childrenDetails: "Children Details",
+      rowNum: "Sheet Row"
+    };
+
+    const HIDDEN_VIEW_KEYS = new Set(["clientPhoto", "clientSign", "clientPhotoBase64", "clientSignBase64"]);
+    const DATE_KEYS = new Set(["dob", "docDate", "timestamp"]);
+
+    function viewRecord(index) {
+      currentModalIndex = index;
+      populateModalForm(index);
+      renderModalView(cachedAgentRecords[index]);
+      document.getElementById("modalTitle").innerText = cachedAgentRecords[index].name || "Client Details";
+      document.getElementById("modalViewContent").classList.remove("hidden");
+      document.getElementById("licModalForm").classList.add("hidden");
+      document.getElementById("modalEditBtn").classList.remove("hidden");
+      document.getElementById("modalSaveBtn").classList.add("hidden");
+      document.getElementById("formModal").classList.remove("hidden");
+    }
+
+    function enableModalEdit() {
+      document.getElementById("modalTitle").innerText = "Edit Client Details";
+      document.getElementById("modalViewContent").classList.add("hidden");
+      document.getElementById("licModalForm").classList.remove("hidden");
+      document.getElementById("modalEditBtn").classList.add("hidden");
+      document.getElementById("modalSaveBtn").classList.remove("hidden");
+      setModalInputsDisabled(false);
+    }
+
+    function populateModalForm(index) {
+      const record = cachedAgentRecords[index] || {};
+      const form = document.getElementById("licModalForm");
+      form.reset();
+      document.getElementById("rowNumField").value = record.rowNum || "";
+
+      Object.keys(record).forEach(key => {
+        if(form.elements[key]) {
+          if(key === 'dob' || key === 'docDate') {
+            form.elements[key].value = normalizeDateInput(record[key]);
+          } else {
+            form.elements[key].value = record[key] || "";
+          }
+        }
+      });
+      renderExtraEditFields(record);
+
+      if (form.elements["dob"]) {
+        form.elements["dob"].readOnly = true;
+        form.elements["dob"].disabled = true;
+        form.elements["dob"].classList.add("bg-slate-100", "text-slate-600", "cursor-not-allowed");
+      }
+
+      document.getElementById("modalPhotoView").src = getRecordPhoto(record);
+      document.getElementById("modalSignView").src = getRecordSign(record);
+    }
+
+    function renderModalView(record) {
+      record = record || {};
+      const photo = getRecordPhoto(record);
+      const sign = getRecordSign(record);
+      const content = document.getElementById("modalViewContent");
+      const detailsHtml = buildAllDetailsHtml(record, "modal");
+
+      content.innerHTML = `
+        <div class="space-y-5 text-slate-800">
+          <div class="flex flex-col md:flex-row justify-between gap-5 border-b pb-5">
+            <div class="flex-1">
+              <p class="text-[11px] font-black uppercase tracking-widest text-blue-700">Client Profile</p>
+              <h2 class="text-2xl font-black text-slate-950 mt-1">${escapeHtml(cleanValue(record.name))}</h2>
+              <p class="text-sm text-slate-600 mt-2">${escapeHtml(formatAddress(record))}</p>
+              <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                ${summaryBadge("Mobile", record.mobileNo)}
+                ${summaryBadge("DOB", formatDateDisplay(record.dob))}
+                ${summaryBadge("Plan", record.tablePlanNo)}
+              </div>
+            </div>
+            <div class="w-36 h-44 border border-slate-300 rounded bg-slate-50 flex items-center justify-center overflow-hidden text-[11px] font-bold text-slate-400 shrink-0">
+              ${photo ? `<img src="${escapeHtml(photo)}" class="w-full h-full object-contain" alt="Client Photo">` : "NO PHOTO"}
+            </div>
+          </div>
+
+          ${detailsHtml}
+
+          <div class="pt-4 border-t">
+            <p class="text-xs font-black uppercase tracking-widest text-slate-500 mb-2">Signature</p>
+            <div class="h-24 border-b border-slate-500 bg-slate-50 flex items-end justify-center p-2">
+              ${sign ? `<img src="${escapeHtml(sign)}" class="max-h-20 object-contain" alt="Client Signature">` : `<span class="text-xs font-bold text-slate-400">NO SIGNATURE</span>`}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function summaryBadge(label, value) {
+      return `<div class="bg-slate-100 rounded p-3"><span class="block text-[10px] font-bold uppercase text-slate-500">${escapeHtml(label)}</span><span class="font-black text-slate-900">${escapeHtml(cleanValue(value))}</span></div>`;
+    }
+
+    function buildAllDetailsHtml(record, mode) {
+      const sections = getDetailSections(record);
+      return sections.map(section => {
+        const rows = section.keys
+          .filter(key => shouldShowKey(record, key))
+          .map(key => detailRow(getFieldLabel(key), formatFieldValue(key, record[key]), mode))
+          .join("");
+        if (!rows) return "";
+        const gridClass = mode === "print" ? "grid grid-cols-2 gap-x-4" : "grid grid-cols-1 md:grid-cols-2 gap-x-6";
+        const sectionClass = mode === "print"
+          ? "border border-slate-200 rounded-md overflow-hidden pdf-keep-together"
+          : "border border-slate-200 rounded-md overflow-hidden";
+        const sectionStyle = mode === "print" ? 'style="break-inside: avoid; page-break-inside: avoid;"' : "";
+        const headingClass = mode === "print"
+          ? "pdf-section-heading bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest px-2 py-1.5"
+          : "bg-slate-900 text-white text-xs font-black uppercase tracking-widest px-3 py-2";
+        const bodyClass = mode === "print" ? `pdf-section-body ${gridClass} text-[10px] p-2` : `${gridClass} text-xs p-3`;
+        return `
+          <section class="${sectionClass}" ${sectionStyle}>
+            <h3 class="${headingClass}">${escapeHtml(section.title)}</h3>
+            <div class="${bodyClass}">${rows}</div>
+          </section>`;
+      }).join("");
+    }
+
+    function getDetailSections(record) {
+      const known = {
+        "Basic Details": ["timestamp", "authAgentId", "name", "mobileNo", "aadharNo", "panNo", "dob", "age", "gender", "maritalStatus", "height", "weight"],
+        "Address Details": ["village", "po", "pin", "ps", "district"],
+        "Family / Nominee Details": ["fatherName", "fatherAge", "motherName", "motherAge", "spouseName", "spouseAge", "nomineeName", "nomineeAge", "relation", "brotherDetails", "sisterDetails", "childrenDetails"],
+        "Bank Details": ["acHolderName", "bankName", "ifscCode", "acNo", "acDebitDate"],
+        "Policy Details": ["docDate", "tablePlanNo", "sumAssured", "premiumPayingTerm", "mode", "termRider", "firstYearPremium"],
+        "Income / Education Details": ["educationalQualification", "sourceOfIncome", "annualIncome"]
+      };
+
+      const used = new Set(Object.values(known).flat());
+      const extraKeys = Object.keys(record).filter(key => !used.has(key) && !HIDDEN_VIEW_KEYS.has(key) && key !== "rowNum");
+      const sections = Object.keys(known).map(title => ({ title, keys: known[title] }));
+      if (extraKeys.length) sections.push({ title: "Other Sheet Data", keys: extraKeys });
+      return sections;
+    }
+
+    function shouldShowKey(record, key) {
+      return !HIDDEN_VIEW_KEYS.has(key) && Object.prototype.hasOwnProperty.call(record, key);
+    }
+
+    function getFieldLabel(key) {
+      if (FIELD_LABELS[key]) return FIELD_LABELS[key];
+      return key.replace(/([A-Z])/g, " $1").replace(/^./, letter => letter.toUpperCase());
+    }
+
+    function formatFieldValue(key, value) {
+      if (DATE_KEYS.has(key)) return formatDateDisplay(value);
+      return cleanValue(value);
+    }
+
+    function getRecordPhoto(record) {
+      return record.clientPhoto || record.clientPhotoBase64 || "";
+    }
+
+    function getRecordSign(record) {
+      return record.clientSign || record.clientSignBase64 || "";
+    }
+
+    function renderExtraEditFields(record) {
+      const container = document.getElementById("extraEditFields");
+      const form = document.getElementById("licModalForm");
+      if (!container || !form) return;
+
+      const extraKeys = Object.keys(record || {}).filter(key => {
+        return !form.elements[key] &&
+          key !== "rowNum" &&
+          !HIDDEN_VIEW_KEYS.has(key);
+      });
+
+      if (!extraKeys.length) {
+        container.innerHTML = "";
+        return;
+      }
+
+      const sectionOrder = getDetailSections(record)
+        .map(section => ({
+          title: section.title,
+          keys: section.keys.filter(key => extraKeys.includes(key))
+        }))
+        .filter(section => section.keys.length);
+
+      container.innerHTML = sectionOrder.map(section => `
+        <section class="border border-slate-200 rounded-lg p-4">
+          <h4 class="text-xs font-black uppercase tracking-widest text-blue-700 mb-3">${escapeHtml(section.title)}</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${section.keys.map(key => renderEditInput(key, record[key])).join("")}
+          </div>
+        </section>
+      `).join("");
+    }
+
+    function renderEditInput(key, rawValue) {
+      const value = DATE_KEYS.has(key) ? normalizeDateInput(rawValue) : cleanValue(rawValue);
+      const normalizedValue = value === "---" ? "" : value;
+      const type = DATE_KEYS.has(key) ? "date" : "text";
+      return `
+        <div>
+          <label class="text-xs font-medium">${escapeHtml(getFieldLabel(key))}</label>
+          <input type="${type}" name="${escapeHtml(key)}" value="${escapeHtml(normalizedValue)}" class="w-full border p-2 rounded text-sm">
+        </div>`;
+    }
+
+    function setModalInputsDisabled(status) {
+      const form = document.getElementById("licModalForm");
+      for (let i = 0; i < form.elements.length; i++) {
+        const element = form.elements[i];
+        if(element.id === "rowNumField") continue;
+        element.disabled = status;
+      }
+      if (form.elements["dob"]) {
+        form.elements["dob"].disabled = true;
+        form.elements["dob"].readOnly = true;
+      }
+    }
+
+    function submitModalEditForm() {
+      const form = document.getElementById("licModalForm");
+      if(!form.checkValidity()) { form.reportValidity(); return; }
+
+      const btn = document.getElementById("modalSaveBtn");
+      btn.innerText = "Updating...";
+      btn.disabled = true;
+
+      const formData = {};
+      Array.from(form.elements).forEach(element => {
+        if (!element.name || element.name === "rowNum" || element.name === "dob") return;
+        if ((element.type === "checkbox" || element.type === "radio") && !element.checked) return;
+        formData[element.name] = element.value;
+      });
+      const rowNum = document.getElementById("rowNumField").value;
+
+      callServer("updateFormData", rowNum, formData).then(function(status) {
+        btn.innerText = "Save Changes"; btn.disabled = false;
+        if(status === "Success") {
+          alert("Client sheet updated successfully!");
+          return loadAgentData();
+        }
+        alert("Error updating: " + status);
+      }).then(function() {
+        if (currentModalIndex >= 0 && cachedAgentRecords[currentModalIndex]) {
+          populateModalForm(currentModalIndex);
+          renderModalView(cachedAgentRecords[currentModalIndex]);
+          document.getElementById("modalViewContent").classList.remove("hidden");
+          document.getElementById("licModalForm").classList.add("hidden");
+          document.getElementById("modalEditBtn").classList.remove("hidden");
+          document.getElementById("modalSaveBtn").classList.add("hidden");
+        }
+      }).catch(function(error) {
+        btn.innerText = "Save Changes"; btn.disabled = false;
+        alert(error.message || "Error updating client sheet.");
+      });
+    }
+
+    function detailRow(label, value, mode) {
+      const labelClass = mode === "print" ? "w-28" : "w-40";
+      const rowClass = mode === "print"
+        ? "pdf-detail-row flex border-b border-slate-200 py-0.5 gap-2 min-w-0 leading-tight pdf-keep-together"
+        : "flex border-b border-slate-200 py-1.5 gap-3 min-w-0";
+      return `
+        <div class="${rowClass}" style="break-inside: avoid; page-break-inside: avoid;">
+          <div class="${labelClass} shrink-0 font-bold text-slate-700">${escapeHtml(label)}</div>
+          <div class="flex-1 text-slate-950 break-words">${escapeHtml(cleanValue(value))}</div>
+        </div>`;
+    }
+
+    function preparePrintArea() {
+      const record = cachedAgentRecords.find(r => r.rowNum == document.getElementById("rowNumField").value) || cachedAgentRecords[currentModalIndex] || {};
+      const photo = getRecordPhoto(record);
+      const sign = getRecordSign(record);
+      const detailsHtml = buildAllDetailsHtml(record, "print");
+
+      const printArea = document.getElementById("printArea");
+      printArea.innerHTML = `
+        <div class="pdf-document p-4 bg-white text-black font-sans text-[10px] leading-tight">
+          <div class="pdf-page border-2 border-slate-900 p-4 relative">
+            <div class="flex justify-between gap-4 border-b-2 border-slate-900 pb-3 pdf-keep-together" style="break-inside: avoid; page-break-inside: avoid;">
+              <div>
+                <h1 class="pdf-title text-xl font-black tracking-wide">CLIENT DETAILS APPLICATION FORM</h1>
+                <p class="pdf-subtitle text-[10px] font-bold uppercase mt-1">Life Insurance Corporation Digital Proposal Record</p>
+                <h2 class="pdf-client-name text-lg font-black mt-3">${escapeHtml(cleanValue(record.name))}</h2>
+                <p class="text-[11px] mt-1">${escapeHtml(formatAddress(record))}</p>
+                <p class="text-[11px] mt-2"><b>Generated:</b> ${escapeHtml(new Date().toLocaleDateString("en-IN"))}</p>
+              </div>
+              <div class="border border-slate-500 flex items-center justify-center bg-slate-50 text-[10px] text-center overflow-hidden shrink-0" style="width: 92px; height: 116px;">
+                ${photo ? `<img src="${escapeHtml(photo)}" style="max-width: 86px; max-height: 110px; width: auto; height: auto; object-fit: contain;" alt="Client Photo">` : "CLIENT PHOTO"}
+              </div>
+            </div>
+
+            <div class="space-y-2 mt-3">${detailsHtml}</div>
+
+            <div class="pdf-signature-row grid grid-cols-2 gap-8 mt-8 items-end text-center text-[10px] font-bold pdf-keep-together" style="break-inside: avoid; page-break-inside: avoid;">
+              <div class="pt-10 border-t border-black">Agent Authorized Seal / Signature</div>
+              <div>
+                <div class="h-16 border-b border-black flex items-end justify-center mb-2">
+                  ${sign ? `<img src="${escapeHtml(sign)}" class="max-h-12 object-contain" alt="Client Signature">` : ""}
+                </div>
+                Policyholder Signature
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function printSingleRecord() {
+      preparePrintArea();
+      const element = document.getElementById('printArea');
+      element.classList.add('print-mode');
+      element.classList.remove('hidden');
+      window.print();
+      setTimeout(() => {
+        element.classList.add('hidden');
+        element.classList.remove('print-mode');
+      }, 500);
+    }
+
+    function toggleShareMenu() {
+      const menu = document.getElementById("shareMenu");
+      if (menu) menu.classList.toggle("hidden");
+    }
+
+    function closeShareMenu() {
+      const menu = document.getElementById("shareMenu");
+      if (menu) menu.classList.add("hidden");
+    }
+
+    function getCurrentRecord() {
+      return cachedAgentRecords.find(r => r.rowNum == document.getElementById("rowNumField").value) || cachedAgentRecords[currentModalIndex] || {};
+    }
+
+    function getPdfOptions(clientName) {
+      return {
+        margin: 0.25,
+        filename: `LIC_Record_${String(clientName || "Client").replace(/\s+/g, '_')}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: "#ffffff" },
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['.pdf-keep-together', 'section', 'tr'] },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+      };
+    }
+
+    function ensurePdfLibrary() {
+      if (typeof html2pdf !== "undefined") return true;
+      alert("PDF library load hoyni. Internet connection check korun, tarpor abar try korun.");
+      return false;
+    }
+
+    function safeFilePart(value) {
+      return String(value || "Client").trim().replace(/[^\w-]+/g, "_").replace(/^_+|_+$/g, "") || "Client";
+    }
+
+    function getShareBaseName(clientName) {
+      return `LIC_Record_${safeFilePart(clientName)}`;
+    }
+
+    async function createClientShareFile(record) {
+      if (!ensurePdfLibrary()) return null;
+
+      const clientName = record.name || "Client";
+      const baseName = getShareBaseName(clientName);
+      const element = document.getElementById("printArea");
+      preparePrintArea();
+      element.classList.remove("hidden");
+
+      try {
+        const pdfWorker = html2pdf().set(getPdfOptions(clientName)).from(element);
+        const pdfBlob = await pdfWorker.outputPdf("blob");
+
+        return new File([pdfBlob], `${baseName}.pdf`, { type: "application/pdf" });
+      } finally {
+        element.classList.add("hidden");
+      }
+    }
+
+    function getWhatsAppUrl(record, filesCreated) {
+      const clientName = record.name || "Client";
+      const clientMobile = String(record.mobileNo || record.whatsapp || "").replace(/\D/g, "");
+      const message = encodeURIComponent(
+        filesCreated
+          ? `Hello ${clientName}, LIC record PDF is ready. Please check the attached file.`
+          : `Hello ${clientName}, LIC record PDF is ready.`
+      );
+      if (!clientMobile) return `https://wa.me/?text=${message}`;
+
+      const whatsappNumber = clientMobile.length === 10 ? `91${clientMobile}` : clientMobile;
+      return `https://wa.me/${whatsappNumber}?text=${message}`;
+    }
+
+    function downloadPdfAndOpenWhatsApp(file, record) {
+      downloadBlob(file, file.name);
+      const whatsappUrl = getWhatsAppUrl(record, true);
+      setTimeout(() => window.open(whatsappUrl, "_blank"), 700);
+      alert("PDF download hocche. WhatsApp khule gele downloaded PDF manually attach korun.");
+    }
+
+    async function shareViaWhatsApp() {
+      closeShareMenu();
+
+      const record = getCurrentRecord();
+      if (!record || Object.keys(record).length === 0) {
+        alert("No client record selected.");
+        return;
+      }
+
+      const shareBtn = document.getElementById("modalShareBtn");
+      const originalText = shareBtn ? shareBtn.innerText : "";
+      if (shareBtn) {
+        shareBtn.innerText = "Preparing...";
+        shareBtn.disabled = true;
+      }
+
+      try {
+        const file = await createClientShareFile(record);
+        if (!file) return;
+        const shareData = {
+          title: `LIC Record - ${record.name || "Client"}`,
+          text: "LIC record PDF.",
+          files: [file]
+        };
+
+        if (navigator.share && navigator.canShare?.(shareData)) {
+          try {
+            await navigator.share(shareData);
+            return;
+          } catch (shareError) {
+            console.warn("Direct WhatsApp file share failed, using download fallback:", shareError);
+          }
+        }
+
+        downloadPdfAndOpenWhatsApp(file, record);
+      } catch (error) {
+        console.error("WhatsApp sharing failed:", error);
+        alert((error && error.message) ? error.message : "WhatsApp share possible holo na. Please try again.");
+      } finally {
+        if (shareBtn) {
+          shareBtn.innerText = originalText;
+          shareBtn.disabled = false;
+        }
+      }
+    }
+
+    function downloadClientPdf() {
+      if (!ensurePdfLibrary()) return;
+
+      preparePrintArea();
+      const record = getCurrentRecord();
+      const element = document.getElementById("printArea");
+      element.classList.remove("hidden");
+
+      html2pdf().set(getPdfOptions(record.name)).from(element).save().then(() => {
+        element.classList.add("hidden");
+      }).catch((error) => {
+        console.error("PDF generation failed:", error);
+        element.classList.add("hidden");
+        alert((error && error.message) ? error.message : "Unable to generate PDF. Please try Print instead.");
+      });
+    }
+
+    async function shareWithDevice() {
+      await shareViaWhatsApp();
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function sharePdfViaWhatsApp() {
+      return shareViaWhatsApp();
+    }
+    function closeModal() {
+      closeShareMenu();
+      document.getElementById("formModal").classList.add("hidden");
+    }
+
+    function logout() {
+      globalAgentId = ""; cachedAgentRecords = []; isAgentVerified = false;
+      document.getElementById("clientRegisterForm").reset();
+      document.getElementById("licModalForm").reset();
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+      
+      document.getElementById("publicNav").classList.remove("hidden");
+      document.getElementById("agentNavInfo").classList.add("agent-nav-hidden");
+      
+      document.getElementById("mobilePublicGroup").classList.remove("hidden");
+      document.getElementById("mobileAgentGroup").classList.add("hidden");
+      
+      closeMobileMenu();
+      showPage('home');
+    }
+
+    // প্যান কার্ড রিয়েল-টাইম ভ্যালিডেশন এবং সরাসরি ইরর প্রদর্শন
+    document.getElementById("panNoInput").addEventListener("input", function (e) {
+      let value = e.target.value.toUpperCase();
+      value = value.replace(/[^A-Z0-9]/g, '');
+      e.target.value = value;
+
+      const panError = document.getElementById("panError");
+      const panPattern = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+
+      if (value.length === 0) {
+        panError.classList.add("hidden");
+        e.target.classList.remove("border-red-500", "bg-red-50");
+        e.target.classList.add("border-gray-300");
+        return;
+      }
+
+      if (value.length === 10) {
+        if (!panPattern.test(value)) {
+          panError.classList.remove("hidden");
+          e.target.classList.add("border-red-500", "bg-red-50");
+        } else {
+          panError.classList.add("hidden");
+          e.target.classList.remove("border-red-500", "bg-red-50");
+          e.target.classList.add("border-green-500");
+        }
+      } else {
+        panError.classList.add("hidden");
+        e.target.classList.remove("border-red-500", "bg-red-50", "border-green-500");
+      }
+    });
+
+
+  </script>
 </body>
 </html>
