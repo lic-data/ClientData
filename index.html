@@ -814,6 +814,38 @@
 
   <div id="printArea" class="hidden bg-white text-black max-w-4xl mx-auto"></div>
 
+  <script>
+    (function protectPageSource() {
+      var blockedMessage = "This action is disabled for security.";
+
+      document.addEventListener("contextmenu", function(event) {
+        event.preventDefault();
+        alert(blockedMessage);
+      });
+
+      document.addEventListener("keydown", function(event) {
+        var key = String(event.key || "").toLowerCase();
+        var ctrlOrMeta = event.ctrlKey || event.metaKey;
+        var blocked =
+          event.key === "F12" ||
+          (ctrlOrMeta && key === "u") ||
+          (ctrlOrMeta && key === "s") ||
+          (ctrlOrMeta && key === "p") ||
+          (ctrlOrMeta && key === "i") ||
+          (ctrlOrMeta && key === "j") ||
+          (ctrlOrMeta && event.shiftKey && key === "i") ||
+          (ctrlOrMeta && event.shiftKey && key === "j") ||
+          (ctrlOrMeta && event.shiftKey && key === "c");
+
+        if (blocked) {
+          event.preventDefault();
+          event.stopPropagation();
+          alert(blockedMessage);
+          return false;
+        }
+      }, true);
+    })();
+  </script>
   <script src="index.js"></script>
 </body>
 </html>
