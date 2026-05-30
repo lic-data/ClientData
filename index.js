@@ -1,8 +1,10 @@
-    // ফর্মের নির্দিষ্ট ফিল্ডে টাইপ করার সাথে সাথে বড় হাতের অক্ষরে কনভার্ট করার লজিক
+﻿
+
+        // à¦«à¦°à§à¦®à§‡à¦° à¦¨à¦¿à¦°à§à¦¦à¦¿à¦·à§à¦Ÿ à¦«à¦¿à¦²à§à¦¡à§‡ à¦Ÿà¦¾à¦‡à¦ª à¦•à¦°à¦¾à¦° à¦¸à¦¾à¦¥à§‡ à¦¸à¦¾à¦¥à§‡ à¦¬à§œ à¦¹à¦¾à¦¤à§‡à¦° à¦…à¦•à§à¦·à¦°à§‡ à¦•à¦¨à¦­à¦¾à¦°à§à¦Ÿ à¦•à¦°à¦¾à¦° à¦²à¦œà¦¿à¦•
     document.addEventListener("input", function (e) {
       if (e.target.tagName === "INPUT" && (e.target.type === "text" || e.target.type === "email") || e.target.tagName === "TEXTAREA") {
-        // এজেন্ট আইডি এবং পাসওয়ার্ড ফিল্ড বাদে বাকি সব ক্যাপিটাল লেটার হবে
-        if (e.target.id !== "username" && e.target.id !== "password" && e.target.id !== "authAgentId") {
+        // à¦à¦œà§‡à¦¨à§à¦Ÿ à¦†à¦‡à¦¡à¦¿ à¦à¦¬à¦‚ à¦ªà¦¾à¦¸à¦“à§Ÿà¦¾à¦°à§à¦¡ à¦«à¦¿à¦²à§à¦¡ à¦¬à¦¾à¦¦à§‡ à¦¬à¦¾à¦•à¦¿ à¦¸à¦¬ à¦•à§à¦¯à¦¾à¦ªà¦¿à¦Ÿà¦¾à¦² à¦²à§‡à¦Ÿà¦¾à¦° à¦¹à¦¬à§‡
+        if (e.target.id !== "username" && e.target.id !== "password" && e.target.id !== "authAgentId" && e.target.id !== "publicProspectAuthAgentId" && e.target.name !== "username" && e.target.name !== "password" && e.target.name !== "authAgentId") {
           e.target.value = e.target.value.toUpperCase();
         }
       }
@@ -10,9 +12,18 @@
 
     let globalAgentId = "";
     let cachedAgentRecords = [];
+    let cachedProspectRecords = [];
     let isAgentVerified = false;
+    let adminUsername = "";
+    let adminPassword = "";
+    let activeAgentPanel = "prospect";
+    let editingProspectRowNum = "";
+    let cachedAdminAgents = [];
     let currentModalIndex = -1;
-    let APPS_SCRIPT_WEB_APP_URL = localStorage.getItem("LIC_APPS_SCRIPT_WEB_APP_URL") || "https://script.google.com/macros/s/AKfycbywM6CK9NBcY9g4zb3pO3ozvyFzMlbjEoZOZ8RavpddIV9kq7q37D-nnhECUXck8wWo/exec";
+    let currentProspectModalIndex = -1;
+    let loginMode = "agent";
+    let isPublicProspectAgentVerified = false;
+    let APPS_SCRIPT_WEB_APP_URL = localStorage.getItem("LIC_APPS_SCRIPT_WEB_APP_URL") || "https://script.google.com/macros/s/AKfycbxY2E2VPW14IDqsaHJu_XABIfmCqWVYJLwMmo7W1-Tbfc8IvAEWcTVz80mh9-VblDL-/exec";
 
     function isGoogleScriptRuntime() {
       return typeof google !== "undefined" && google.script && google.script.run;
@@ -62,7 +73,21 @@
       window.scrollTo(0,0);
     }
 
-    // 📱 মোবাইল মেনু ওপেন এবং ক্লোজ করার লজিক (Escapes fixed)
+    function openLoginMode(mode) {
+      loginMode = mode === "admin" ? "admin" : "agent";
+      const isAdmin = loginMode === "admin";
+      document.getElementById("loginTitle").innerText = isAdmin ? "Admin Login" : "Agent Login";
+      document.getElementById("loginHelpText").innerText = isAdmin ? "Admin management panel access" : "Agent dashboard access";
+      document.getElementById("usernameLabel").innerText = isAdmin ? "Admin Username" : "Agent ID / Username";
+      document.getElementById("loginBtn").classList.toggle("hidden", isAdmin);
+      document.getElementById("adminLoginBtn").classList.toggle("hidden", !isAdmin);
+      document.getElementById("loginError").classList.add("hidden");
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+      showPage("login");
+    }
+
+    // ðŸ“± à¦®à§‹à¦¬à¦¾à¦‡à¦² à¦®à§‡à¦¨à§ à¦“à¦ªà§‡à¦¨ à¦à¦¬à¦‚ à¦•à§à¦²à§‹à¦œ à¦•à¦°à¦¾à¦° à¦²à¦œà¦¿à¦• (Escapes fixed)
     function toggleMobileMenu() {
       const dropdown = document.getElementById("mobileMenuDropdown");
       const icon = document.getElementById("menuIcon");
@@ -125,13 +150,33 @@
       return value == null || value === "" ? "---" : value;
     }
 
+    function setDashboardAgentPhoto(photo, agentName) {
+      const image = document.getElementById("dashAgentPhoto");
+      const initials = document.getElementById("dashAgentInitials");
+      if (!image || !initials) return;
+
+      const cleanPhoto = String(photo || "").trim();
+      const cleanName = String(agentName || "Agent").trim();
+      const letters = cleanName
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(part => part.charAt(0).toUpperCase())
+        .join("") || "AG";
+
+      initials.innerText = letters;
+      image.src = cleanPhoto;
+      image.classList.toggle("hidden", !cleanPhoto);
+      initials.classList.toggle("hidden", !!cleanPhoto);
+    }
+
     function formatAddress(row) {
       return [row.village, row.po, row.ps, row.district, row.pin]
         .filter(Boolean)
         .join(", ") || "---";
     }
 
-    // 🔍 শুধুমাত্র এজেন্ট আইডি ভেরিফাই করার ফাংশন
+    // ðŸ” à¦¶à§à¦§à§à¦®à¦¾à¦¤à§à¦° à¦à¦œà§‡à¦¨à§à¦Ÿ à¦†à¦‡à¦¡à¦¿ à¦­à§‡à¦°à¦¿à¦«à¦¾à¦‡ à¦•à¦°à¦¾à¦° à¦«à¦¾à¦‚à¦¶à¦¨
     function verifyAgentId() {
       const agentId = document.getElementById("authAgentId").value.trim();
       const verifyBtn = document.getElementById("verifyIdBtn");
@@ -151,7 +196,8 @@
 
         if (response.success) {
           isAgentVerified = true;
-          nameSpan.innerText = "👤 Verified Agent: " + response.agentName;
+          document.getElementById("authAgentId").value = response.username || agentId;
+          nameSpan.innerText = "Verified Agent: " + response.agentName;
           nameSpan.classList.remove("hidden");
         } else {
           isAgentVerified = false;
@@ -166,7 +212,7 @@
       });
     }
 
-    // 📷 ছবি রিসাইজ ও ১ মেগাবাইটের নিচে কম্প্রেস করার লজিক
+    // ðŸ“· à¦›à¦¬à¦¿ à¦°à¦¿à¦¸à¦¾à¦‡à¦œ à¦“ à§§ à¦®à§‡à¦—à¦¾à¦¬à¦¾à¦‡à¦Ÿà§‡à¦° à¦¨à¦¿à¦šà§‡ à¦•à¦®à§à¦ªà§à¦°à§‡à¦¸ à¦•à¦°à¦¾à¦° à¦²à¦œà¦¿à¦•
     function processImageFile(input, previewId, hiddenInputId) {
       const file = input.files[0];
       if (!file) return;
@@ -192,7 +238,21 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+          const maxDataUrlLength = hiddenInputId && hiddenInputId.toLowerCase().includes("agent") ? 45000 : 1000000;
+          let quality = 0.82;
+          let dataUrl = canvas.toDataURL('image/jpeg', quality);
+          while (dataUrl.length > maxDataUrlLength && quality > 0.35) {
+            quality -= 0.08;
+            dataUrl = canvas.toDataURL('image/jpeg', quality);
+          }
+          while (dataUrl.length > maxDataUrlLength && width > 180 && height > 180) {
+            width = Math.floor(width * 0.85);
+            height = Math.floor(height * 0.85);
+            canvas.width = width;
+            canvas.height = height;
+            ctx.drawImage(img, 0, 0, width, height);
+            dataUrl = canvas.toDataURL('image/jpeg', 0.35);
+          }
           
           document.getElementById(previewId).src = dataUrl;
           document.getElementById(hiddenInputId).value = dataUrl;
@@ -202,12 +262,12 @@
       reader.readAsDataURL(file);
     }
 
-    // কাস্টমার রেজিস্ট্রেশন সাবমিশন লজিক
+    // à¦•à¦¾à¦¸à§à¦Ÿà¦®à¦¾à¦° à¦°à§‡à¦œà¦¿à¦¸à§à¦Ÿà§à¦°à§‡à¦¶à¦¨ à¦¸à¦¾à¦¬à¦®à¦¿à¦¶à¦¨ à¦²à¦œà¦¿à¦•
     function handleClientRegister(e) {
       e.preventDefault();
       
       if(!isAgentVerified) {
-        alert("❌ Please verify your Agent ID before submitting the form!");
+        alert("Please verify your Agent ID before submitting the form.");
         return;
       }
 
@@ -224,7 +284,7 @@
         btn.disabled = false;
         
         if(status === "Success") {
-          alert("Success! Client data along with media files registered securely.");
+          alert("Submitted successfully.");
           form.reset();
           document.getElementById('photoPreview').src = "";
           document.getElementById('signPreview').src = "";
@@ -232,7 +292,7 @@
           isAgentVerified = false;
           showPage('home');
         } else if(status === "Auth_Failed" || status === "Agent_Not_Found") {
-          alert("❌ Error: Invalid Agent Username or Unauthorized access.");
+          alert("Error: Invalid Agent username or unauthorized access.");
         } else {
           alert("System Error: " + status);
         }
@@ -243,7 +303,95 @@
       });
     }
 
-    // ড্যাশবোর্ড এডমিন লগইন
+    function verifyPublicProspectAgent() {
+      const agentInput = document.getElementById("publicProspectAuthAgentId");
+      const verifyBtn = document.getElementById("publicProspectVerifyBtn");
+      const namePara = document.getElementById("publicProspectVerifiedAgentName");
+      const errorPara = document.getElementById("publicProspectVerifyError");
+      const agentId = agentInput.value.trim();
+
+      if (!agentId) { alert("Please enter an Agent ID first."); return; }
+      verifyBtn.innerText = "Checking...";
+      verifyBtn.disabled = true;
+      namePara.classList.add("hidden");
+      errorPara.classList.add("hidden");
+
+      callServer("verifyAgentIdOnly", agentId).then(function(response) {
+        verifyBtn.innerText = "Verify";
+        verifyBtn.disabled = false;
+        if (response.success) {
+          isPublicProspectAgentVerified = true;
+          agentInput.value = response.username || agentId;
+          namePara.innerText = "Verified Agent: " + response.agentName;
+          namePara.classList.remove("hidden");
+        } else {
+          isPublicProspectAgentVerified = false;
+          errorPara.classList.remove("hidden");
+        }
+      }).catch(function(error) {
+        verifyBtn.innerText = "Verify";
+        verifyBtn.disabled = false;
+        isPublicProspectAgentVerified = false;
+        errorPara.classList.remove("hidden");
+        alert(error.message || "Unable to verify agent.");
+      });
+    }
+
+    function resetPublicProspectVerification() {
+      if (editingProspectRowNum) return;
+      isPublicProspectAgentVerified = false;
+      const namePara = document.getElementById("publicProspectVerifiedAgentName");
+      const errorPara = document.getElementById("publicProspectVerifyError");
+      if (namePara) namePara.classList.add("hidden");
+      if (errorPara) errorPara.classList.add("hidden");
+    }
+
+    function handlePublicProspectRegister(e) {
+      e.preventDefault();
+      const form = document.getElementById("publicProspectRegisterForm");
+      const btn = document.getElementById("publicProspectSubmitBtn");
+      const isEdit = !!editingProspectRowNum;
+
+      if (!isEdit && !isPublicProspectAgentVerified) {
+        alert("Please verify Agent ID before submitting prospect contact data.");
+        return;
+      }
+
+      const formData = {};
+      new FormData(form).forEach((value, key) => formData[key] = value);
+      if (isEdit && globalAgentId) formData.authAgentId = globalAgentId;
+
+      btn.innerText = isEdit ? "Updating..." : "Submitting...";
+      btn.disabled = true;
+      const action = isEdit ? "updateProspectData" : "registerProspectData";
+      const args = isEdit ? [editingProspectRowNum, formData] : [formData];
+
+      callServer(action, ...args).then(function(status) {
+        btn.innerText = "Submit Prospect Contact Data";
+        btn.disabled = false;
+        if (status === "Success") {
+          alert(isEdit ? "Prospect contact updated." : "Prospect contact data submitted.");
+          editingProspectRowNum = "";
+          isPublicProspectAgentVerified = false;
+          form.reset();
+          document.getElementById("publicProspectVerifiedAgentName").classList.add("hidden");
+          if (globalAgentId) {
+            showPage("adminDashboard");
+            showAgentPanel("prospect");
+          } else {
+            showPage("home");
+          }
+        } else {
+          alert("Prospect save error: " + status);
+        }
+      }).catch(function(error) {
+        btn.innerText = "Submit Prospect Contact Data";
+        btn.disabled = false;
+        alert(error.message || "Unable to save prospect contact data.");
+      });
+    }
+
+    // à¦¡à§à¦¯à¦¾à¦¶à¦¬à§‹à¦°à§à¦¡ à¦à¦¡à¦®à¦¿à¦¨ à¦²à¦—à¦‡à¦¨
     function login() {
       const user = document.getElementById("username").value;
       const pass = document.getElementById("password").value;
@@ -254,60 +402,49 @@
       btn.disabled = true;
 
       callServer("verifyAgent", user, pass).then(function(response) {
-        btn.innerText = "Verify & Open Admin Panel";
+        btn.innerText = "Agent Login";
         btn.disabled = false;
         
         if(response.success) {
-          globalAgentId = response.username;
+          globalAgentId = response.username || user.trim();
           document.getElementById("publicNav").classList.add("hidden");
           
           const agentNav = document.getElementById("agentNavInfo");
           agentNav.classList.remove("agent-nav-hidden");
           
-          document.getElementById("navAgentName").innerText = "👤 " + response.agentName;
+          document.getElementById("navAgentName").innerText = response.agentName;
           document.getElementById("dashWelcome").innerText = "Welcome, " + response.agentName;
           document.getElementById("dashTeam").innerText = "Team ID: " + response.teamCode;
+          setDashboardAgentPhoto(response.agentPhotoBase64, response.agentName);
           
           document.getElementById("mobilePublicGroup").classList.add("hidden");
           document.getElementById("mobileAgentGroup").classList.remove("hidden");
-          document.getElementById("mobileNavAgentName").innerText = "👤 " + response.agentName;
+          document.getElementById("mobileNavAgentName").innerText = response.agentName;
           
           showPage('adminDashboard');
+          showAgentPanel('prospect');
           loadAgentData();
         } else {
           document.getElementById("loginError").classList.remove("hidden");
         }
       }).catch(function(error) {
-        btn.innerText = "Verify & Open Admin Panel";
+        btn.innerText = "Agent Login";
         btn.disabled = false;
         document.getElementById("loginError").classList.remove("hidden");
         alert(error.message || "Unable to login.");
       });
     }
 
-    // ডেটা লোড করা
+    // à¦¡à§‡à¦Ÿà¦¾ à¦²à§‹à¦¡ à¦•à¦°à¦¾
     function loadAgentData() {
       const tbody = document.getElementById("dataTableBody");
       tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-blue-600 font-medium">Fetching secure ledgers...</td></tr>';
 
       return callServer("getAgentData", globalAgentId).then(function(rows) {
         cachedAgentRecords = rows || [];
-        if(cachedAgentRecords.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-slate-400">No client data linked to your Agent ID.</td></tr>';
-          return;
-        }
-        tbody.innerHTML = "";
-        cachedAgentRecords.forEach((row, index) => {
-          tbody.innerHTML += `
-            <tr class="hover:bg-slate-50 transition">
-              <td class="px-4 py-3 border-b font-bold text-slate-900">${escapeHtml(cleanValue(row.name))}</td>
-              <td class="px-4 py-3 border-b text-xs text-slate-600">${escapeHtml(formatAddress(row))}</td>
-              <td class="px-4 py-3 border-b">${escapeHtml(cleanValue(row.mobileNo))}</td>
-              <td class="px-4 py-3 border-b text-center">
-                <button onclick="viewRecord(${index})" class="bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold px-3 py-1.5 text-xs rounded cursor-pointer">View</button>
-              </td>
-            </tr>`;
-        });
+        const searchInput = document.getElementById("clientSearchInput");
+        if (searchInput) searchInput.value = "";
+        renderAgentTable();
       }).catch(function(error) {
         cachedAgentRecords = [];
         tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-red-500 font-medium">Unable to load data.</td></tr>';
@@ -315,6 +452,510 @@
       });
     }
 
+    function renderAgentTable() {
+      const tbody = document.getElementById("dataTableBody");
+      const searchInput = document.getElementById("clientSearchInput");
+      const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+
+      if(cachedAgentRecords.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-slate-400">No client data linked to your Agent ID.</td></tr>';
+        return;
+      }
+
+      const filteredRecords = cachedAgentRecords
+        .map((row, index) => ({ row, index }))
+        .filter(item => String(item.row.name || "").toLowerCase().includes(query));
+
+      if(filteredRecords.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-slate-400">No client found for this name.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = "";
+      filteredRecords.forEach(({ row, index }) => {
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-3 border-b font-bold text-slate-900">${escapeHtml(cleanValue(row.name))}</td>
+            <td class="px-4 py-3 border-b text-xs text-slate-600">${escapeHtml(formatAddress(row))}</td>
+            <td class="px-4 py-3 border-b">${escapeHtml(cleanValue(row.mobileNo))}</td>
+            <td class="px-4 py-3 border-b text-center">
+              <button onclick="viewRecord(${index})" class="bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold px-3 py-1.5 text-xs rounded cursor-pointer">View</button>
+            </td>
+          </tr>`;
+      });
+    }
+
+
+    function submitAgentSignup(e) {
+      e.preventDefault();
+      const form = document.getElementById("agentSignupForm");
+      const btn = document.getElementById("agentSignupBtn");
+      const formData = {};
+      new FormData(form).forEach((value, key) => formData[key] = value);
+      btn.innerText = "Submitting...";
+      btn.disabled = true;
+      callServer("registerAgentSignup", formData).then(function(status) {
+        btn.innerText = "Submit Signup Request";
+        btn.disabled = false;
+        if (status === "Pending") {
+          alert("Signup request saved. Admin approve korle login korte parben.");
+          form.reset();
+          document.getElementById("agentSignupPhotoPreview").src = "";
+          document.getElementById("agentSignupPhotoBase64").value = "";
+          showPage("login");
+        } else if (status === "Duplicate_Agent") {
+          alert("Ei username/agent ID already ache.");
+        } else {
+          alert("Signup error: " + status);
+        }
+      }).catch(function(error) {
+        btn.innerText = "Submit Signup Request";
+        btn.disabled = false;
+        alert(error.message || "Unable to submit signup request.");
+      });
+    }
+
+    function adminLogin() {
+      adminUsername = document.getElementById("username").value.trim();
+      adminPassword = document.getElementById("password").value.trim();
+      const btn = document.getElementById("adminLoginBtn");
+      if (!adminUsername || !adminPassword) { alert("Admin ID and password required."); return; }
+      btn.innerText = "Connecting...";
+      btn.disabled = true;
+      callServer("verifyAdmin", adminUsername, adminPassword).then(function(response) {
+        btn.innerText = "Admin Login";
+        btn.disabled = false;
+        if (response.success) {
+          document.getElementById("publicNav").classList.add("hidden");
+          document.getElementById("agentNavInfo").classList.remove("agent-nav-hidden");
+          document.getElementById("navAgentName").innerText = "Admin";
+          setDashboardAgentPhoto("", "Admin");
+          document.getElementById("mobilePublicGroup").classList.add("hidden");
+          document.getElementById("mobileAgentGroup").classList.remove("hidden");
+          document.getElementById("mobileNavAgentName").innerText = "Admin";
+          showPage("adminPanel");
+          loadAdminAgents();
+        } else {
+          alert("Admin ID or password wrong.");
+        }
+      }).catch(function(error) {
+        btn.innerText = "Admin Login";
+        btn.disabled = false;
+        alert(error.message || "Unable to login as admin.");
+      });
+    }
+
+    function loadAdminAgents() {
+      const tbody = document.getElementById("adminAgentsTableBody");
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-blue-600 font-medium">Loading agents...</td></tr>';
+      return callServer("getAdminAgents", adminUsername, adminPassword).then(function(rows) {
+        if (rows === "Admin_Auth_Failed") { alert("Admin auth failed."); return; }
+        renderAdminAgents(rows || []);
+      }).catch(function(error) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-red-500">Unable to load agents.</td></tr>';
+        alert(error.message || "Unable to load agents.");
+      });
+    }
+
+    function repairSheetHeaders() {
+      if (!confirm("Repair all sheet headers and align existing data by header name?")) return;
+      callServer("repairAllSheetHeaders").then(function(result) {
+        if (result === "Success") {
+          alert("Sheet headers repaired successfully.");
+          loadAdminAgents();
+        } else {
+          alert("Header repair failed: " + result);
+        }
+      }).catch(function(error) {
+        alert(error.message || "Unable to repair sheet headers.");
+      });
+    }
+
+    function renderAdminAgents(rows) {
+      const tbody = document.getElementById("adminAgentsTableBody");
+      cachedAdminAgents = rows || [];
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-slate-400">No agent data found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(row => {
+        const status = cleanValue(row.status);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 border-b"><div class="font-bold text-slate-900">${escapeHtml(cleanValue(row.agentName))}</div><div class="text-xs text-slate-500">${escapeHtml(cleanValue(row.agentId))}</div></td>
+            <td class="px-4 py-3 border-b">${escapeHtml(cleanValue(row.username))}</td>
+            <td class="px-4 py-3 border-b"><div>${escapeHtml(cleanValue(row.mobile))}</div><div class="text-xs text-slate-500">Alt: ${escapeHtml(cleanValue(row.alternateMobile))}</div><div class="text-xs text-slate-500">${escapeHtml(cleanValue(row.address || row.area))}</div></td>
+            <td class="px-4 py-3 border-b font-bold">${escapeHtml(status)}</td>
+            <td class="px-4 py-3 border-b text-center space-x-2 whitespace-nowrap">
+              <button onclick="viewAdminAgent(${row.rowNum})" class="bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-1.5 rounded text-xs font-bold">View</button>
+              <button onclick="editAdminAgent(${row.rowNum})" class="bg-amber-100 hover:bg-amber-200 text-amber-800 px-3 py-1.5 rounded text-xs font-bold">Edit</button>
+              <select onchange="changeAgentStatus(${row.rowNum}, this.value); this.value='';" class="border border-slate-300 rounded px-2 py-1.5 text-xs font-bold bg-white">
+                <option value="">Status</option>
+                <option value="Pending">Pending</option>
+                <option value="Approved">Accept</option>
+                <option value="Rejected">Reject</option>
+              </select>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function viewAdminAgent(rowNum) {
+      const row = cachedAdminAgents.find(agent => String(agent.rowNum) === String(rowNum));
+      if (!row) { alert("Agent data reload korun."); return; }
+
+      const modal = document.getElementById("agentViewModal");
+      const content = document.getElementById("agentViewContent");
+      const title = document.getElementById("agentViewTitle");
+      const subtitle = document.getElementById("agentViewSubtitle");
+      const editBtn = document.getElementById("agentViewEditBtn");
+      const status = cleanValue(row.status);
+      const photo = row.agentPhotoBase64 || "";
+
+      title.innerText = cleanValue(row.agentName);
+      subtitle.innerText = "Agent ID: " + cleanValue(row.agentId);
+      editBtn.setAttribute("onclick", "closeAgentViewModal(); editAdminAgent(" + Number(rowNum) + ");");
+      content.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-[180px_1fr] gap-6 text-slate-800">
+          <div class="space-y-3">
+            <div class="aspect-[3/4] bg-slate-100 border border-slate-200 rounded-lg flex items-center justify-center overflow-hidden">
+              ${photo ? `<img src="${escapeHtml(photo)}" alt="Agent photo" class="w-full h-full object-cover">` : `<div class="text-center text-xs font-bold text-slate-400 px-4">No Photo Uploaded</div>`}
+            </div>
+            <div class="${getAgentStatusClass(status)} text-center rounded-lg py-2 text-xs font-black uppercase tracking-widest">${escapeHtml(status)}</div>
+          </div>
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${agentDetailCard("Agent Name", row.agentName)}
+              ${agentDetailCard("LIC Agent ID", row.agentId)}
+              ${agentDetailCard("Username", row.username)}
+              ${agentDetailCard("Team Code", row.teamCode)}
+              ${agentDetailCard("Mobile", row.mobile)}
+              ${agentDetailCard("Alternate Mobile", row.alternateMobile)}
+              ${agentDetailCard("Created At", row.createdAt)}
+              ${agentDetailCard("Approved At", row.approvedAt)}
+            </div>
+            <div class="border border-slate-200 rounded-lg p-4">
+              <div class="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">Address</div>
+              <div class="text-sm font-semibold text-slate-900 whitespace-pre-wrap">${escapeHtml(cleanValue(row.address || row.area))}</div>
+            </div>
+            <div class="border border-slate-200 rounded-lg p-4">
+              <div class="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">Admin Remark</div>
+              <div class="text-sm text-slate-700 whitespace-pre-wrap">${escapeHtml(cleanValue(row.adminRemark))}</div>
+            </div>
+          </div>
+        </div>`;
+      modal.classList.remove("hidden");
+    }
+
+    function closeAgentViewModal() {
+      const modal = document.getElementById("agentViewModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function agentDetailCard(label, value) {
+      return `
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+          <div class="text-[10px] font-black uppercase tracking-widest text-slate-500">${escapeHtml(label)}</div>
+          <div class="mt-1 text-sm font-bold text-slate-900 break-words">${escapeHtml(cleanValue(value))}</div>
+        </div>`;
+    }
+
+    function getAgentStatusClass(status) {
+      const value = String(status || "").toLowerCase();
+      if (value === "approved" || value === "active") return "bg-green-100 text-green-800 border border-green-200";
+      if (value === "rejected") return "bg-red-100 text-red-800 border border-red-200";
+      if (value === "blocked") return "bg-slate-200 text-slate-800 border border-slate-300";
+      return "bg-amber-100 text-amber-800 border border-amber-200";
+    }
+
+    function editAdminAgent(rowNum) {
+      const row = cachedAdminAgents.find(agent => String(agent.rowNum) === String(rowNum));
+      if (!row) { alert("Agent data reload korun."); return; }
+
+      const form = document.getElementById("agentEditForm");
+      const photo = row.agentPhotoBase64 || "";
+      form.reset();
+      document.getElementById("agentEditRowNum").value = row.rowNum || "";
+      document.getElementById("agentEditSubtitle").innerText = "Agent ID: " + cleanValue(row.agentId);
+      form.elements["agentName"].value = row.agentName || "";
+      form.elements["agentId"].value = row.agentId || "";
+      form.elements["username"].value = row.username || "";
+      form.elements["password"].value = row.password || "";
+      form.elements["mobile"].value = row.mobile || "";
+      form.elements["alternateMobile"].value = row.alternateMobile || "";
+      form.elements["teamCode"].value = row.teamCode || "";
+      form.elements["status"].value = row.status || "Pending";
+      form.elements["address"].value = row.address || row.area || "";
+      form.elements["adminRemark"].value = row.adminRemark || "";
+      form.elements["agentPhotoBase64"].value = photo;
+      form.elements["agentPhotoBase64"].dataset.originalPhoto = photo;
+
+      const preview = document.getElementById("agentEditPhotoPreview");
+      const placeholder = document.getElementById("agentEditPhotoPlaceholder");
+      preview.src = photo;
+      preview.classList.toggle("hidden", !photo);
+      placeholder.classList.toggle("hidden", !!photo);
+      document.getElementById("agentEditModal").classList.remove("hidden");
+    }
+
+    function closeAgentEditModal() {
+      const modal = document.getElementById("agentEditModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function submitAgentEditForm(event) {
+      event.preventDefault();
+      const form = document.getElementById("agentEditForm");
+      const btn = document.getElementById("agentEditSaveBtn");
+      const rowNum = document.getElementById("agentEditRowNum").value;
+      if (!rowNum) {
+        alert("Agent row missing. Please reload agent list and try again.");
+        return;
+      }
+      const updates = {};
+      new FormData(form).forEach((value, key) => {
+        if (key === "agentPhotoBase64" && value === form.elements["agentPhotoBase64"].dataset.originalPhoto) return;
+        if (key !== "rowNum") updates[key] = value;
+      });
+      updates.area = updates.address || "";
+
+      btn.innerText = "Saving...";
+      btn.disabled = true;
+      callServer("updateAgentData", adminUsername, adminPassword, rowNum, updates).then(function(result) {
+        btn.innerText = "Save Agent";
+        btn.disabled = false;
+        if (result === "Success") {
+          alert("Agent data updated successfully.");
+          closeAgentEditModal();
+          return loadAdminAgents();
+        }
+        alert("Agent edit failed: " + result);
+      }).catch(function(error) {
+        btn.innerText = "Save Agent";
+        btn.disabled = false;
+        alert(error.message || "Unable to edit agent.");
+      });
+    }
+
+    function setAgentStatus(rowNum, status) {
+      const remark = status === "Rejected" ? prompt("Reject reason / remark:", "") || "" : "";
+      callServer("updateAgentStatus", adminUsername, adminPassword, rowNum, status, remark).then(function(result) {
+        if (result === "Success") loadAdminAgents();
+        else alert("Update failed: " + result);
+      }).catch(function(error) {
+        alert(error.message || "Unable to update agent.");
+      });
+    }
+
+    function changeAgentStatus(rowNum, status) {
+      if (!status) return;
+      setAgentStatus(rowNum, status);
+    }
+
+    function showAgentPanel(panel) {
+      activeAgentPanel = panel;
+      const prospectPanel = document.getElementById("prospectClientPanel");
+      const fullPanel = document.getElementById("fullClientPanel");
+      if (prospectPanel) prospectPanel.classList.toggle("hidden", panel !== "prospect");
+      if (fullPanel) fullPanel.classList.toggle("hidden", panel !== "fullClient");
+      if (panel === "prospect") loadProspectData();
+      if (panel === "fullClient") loadAgentData();
+    }
+
+    function refreshActiveAgentPanel() {
+      if (activeAgentPanel === "fullClient") return loadAgentData();
+      return loadProspectData();
+    }
+
+    function loadProspectData() {
+      const tbody = document.getElementById("prospectTableBody");
+      if (!tbody || !globalAgentId) return Promise.resolve();
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-blue-600 font-medium">Fetching prospect data...</td></tr>';
+      return callServer("getProspectData", globalAgentId).then(function(rows) {
+        cachedProspectRecords = rows || [];
+        const searchInput = document.getElementById("prospectSearchInput");
+        if (searchInput) searchInput.value = "";
+        renderProspectTable();
+      }).catch(function(error) {
+        cachedProspectRecords = [];
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-red-500 font-medium">Unable to load prospect data.</td></tr>';
+        alert(error.message || "Unable to load prospect data.");
+      });
+    }
+
+    function renderProspectTable() {
+      const tbody = document.getElementById("prospectTableBody");
+      const searchInput = document.getElementById("prospectSearchInput");
+      if (!tbody) return;
+      const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+      const rows = cachedProspectRecords
+        .map((row, index) => ({ row, index }))
+        .filter(item => [item.row.name, item.row.mobileNo, item.row.profession, item.row.status, item.row.remark].join(" ").toLowerCase().includes(query));
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-slate-400">No prospect data found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(({ row, index }) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 border-b"><div class="font-bold text-slate-900">${escapeHtml(cleanValue(row.name))}</div><div class="text-xs text-slate-500">${escapeHtml(cleanValue(row.address || formatAddress(row)))}</div></td>
+          <td class="px-4 py-3 border-b">${escapeHtml(cleanValue(row.mobileNo))}</td>
+          <td class="px-4 py-3 border-b">${escapeHtml(cleanValue(row.profession))}</td>
+          <td class="px-4 py-3 border-b"><span class="font-bold">${escapeHtml(cleanValue(row.status))}</span><div class="text-xs text-slate-500">${escapeHtml(cleanValue(row.priority))}</div></td>
+          <td class="px-4 py-3 border-b"><div>${escapeHtml(cleanValue(row.action))}</div><div class="text-xs text-slate-500">${escapeHtml(cleanValue(row.nextFollowupDate))}</div></td>
+          <td class="px-4 py-3 border-b text-center space-x-2 whitespace-nowrap">
+            <button onclick="viewProspectRecord(${index})" class="bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-1.5 rounded text-xs font-bold">View</button>
+            <button onclick="editProspectRecord(${index})" class="bg-amber-100 hover:bg-amber-200 text-amber-800 px-3 py-1.5 rounded text-xs font-bold">Edit</button>
+            <button onclick="deleteProspectRecord(${index})" class="bg-red-100 hover:bg-red-200 text-red-800 px-3 py-1.5 rounded text-xs font-bold">Delete</button>
+          </td>
+        </tr>`).join("");
+    }
+
+    function viewProspectRecord(index) {
+      const row = cachedProspectRecords[index];
+      if (!row) return;
+      currentProspectModalIndex = index;
+      renderProspectModalView(row);
+      setProspectModalMode("view");
+      document.getElementById("prospectModal").classList.remove("hidden");
+    }
+
+    function editProspectRecord(index) {
+      const row = cachedProspectRecords[index];
+      if (!row) return;
+      currentProspectModalIndex = index;
+      renderProspectModalView(row);
+      populateProspectModalForm(row);
+      setProspectModalMode("edit");
+      document.getElementById("prospectModal").classList.remove("hidden");
+    }
+
+    function renderProspectModalView(row) {
+      const title = document.getElementById("prospectModalTitle");
+      const subtitle = document.getElementById("prospectModalSubtitle");
+      const view = document.getElementById("prospectModalView");
+      if (!title || !subtitle || !view) return;
+
+      title.innerText = cleanValue(row.name);
+      subtitle.innerText = "Mobile: " + cleanValue(row.mobileNo);
+      view.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${prospectDetailCard("Name", row.name)}
+          ${prospectDetailCard("Mobile", row.mobileNo)}
+          ${prospectDetailCard("Profession", row.profession)}
+          ${prospectDetailCard("Approx Income", row.approxIncome)}
+          ${prospectDetailCard("Age", row.age)}
+          ${prospectDetailCard("Priority", row.priority)}
+          ${prospectDetailCard("Status", row.status)}
+          ${prospectDetailCard("Next Follow-up", formatDateDisplay(row.nextFollowupDate))}
+          ${prospectDetailCard("Action", row.action)}
+          ${prospectDetailCard("PIN", row.pin)}
+        </div>
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${prospectWideDetailCard("Address", row.address || formatAddress(row))}
+          ${prospectWideDetailCard("Remark", row.remark)}
+        </div>`;
+    }
+
+    function prospectDetailCard(label, value) {
+      return `
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+          <div class="text-[10px] font-black uppercase tracking-widest text-slate-500">${escapeHtml(label)}</div>
+          <div class="mt-1 text-sm font-bold text-slate-900 break-words">${escapeHtml(cleanValue(value))}</div>
+        </div>`;
+    }
+
+    function prospectWideDetailCard(label, value) {
+      return `
+        <div class="border border-slate-200 rounded-lg p-4">
+          <div class="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">${escapeHtml(label)}</div>
+          <div class="text-sm font-semibold text-slate-900 whitespace-pre-wrap">${escapeHtml(cleanValue(value))}</div>
+        </div>`;
+    }
+
+    function populateProspectModalForm(row) {
+      const form = document.getElementById("prospectModalForm");
+      if (!form) return;
+      form.reset();
+      document.getElementById("prospectModalRowNum").value = row.rowNum || "";
+      document.getElementById("prospectModalAuthAgentId").value = globalAgentId || row.authAgentId || "";
+      Object.keys(row).forEach(key => {
+        if (form.elements[key]) {
+          form.elements[key].value = DATE_KEYS.has(key) ? normalizeDateInput(row[key]) : (row[key] || "");
+        }
+      });
+    }
+
+    function setProspectModalMode(mode) {
+      const isEdit = mode === "edit";
+      document.getElementById("prospectModalView").classList.toggle("hidden", isEdit);
+      document.getElementById("prospectModalForm").classList.toggle("hidden", !isEdit);
+      document.getElementById("prospectModalEditBtn").classList.toggle("hidden", isEdit);
+      document.getElementById("prospectModalSaveBtn").classList.toggle("hidden", !isEdit);
+    }
+
+    function enableProspectModalEdit() {
+      const row = cachedProspectRecords[currentProspectModalIndex];
+      if (!row) { alert("Contact data reload korun."); return; }
+      populateProspectModalForm(row);
+      setProspectModalMode("edit");
+    }
+
+    function closeProspectModal() {
+      const modal = document.getElementById("prospectModal");
+      if (modal) modal.classList.add("hidden");
+      setProspectModalMode("view");
+      currentProspectModalIndex = -1;
+    }
+
+    function submitProspectModalEdit(event) {
+      event.preventDefault();
+      const form = document.getElementById("prospectModalForm");
+      const btn = document.getElementById("prospectModalSaveBtn");
+      const rowNum = document.getElementById("prospectModalRowNum").value;
+      if (!rowNum) {
+        alert("Contact row missing. Please refresh and try again.");
+        return;
+      }
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+
+      const formData = {};
+      new FormData(form).forEach((value, key) => {
+        if (key !== "rowNum") formData[key] = value;
+      });
+      formData.authAgentId = globalAgentId || formData.authAgentId || "";
+
+      btn.innerText = "Saving...";
+      btn.disabled = true;
+      callServer("updateProspectData", rowNum, formData).then(function(status) {
+        btn.innerText = "Save Contact";
+        btn.disabled = false;
+        if (status === "Success") {
+          alert("Prospect contact updated.");
+          closeProspectModal();
+          return loadProspectData();
+        }
+        alert("Prospect update failed: " + status);
+      }).catch(function(error) {
+        btn.innerText = "Save Contact";
+        btn.disabled = false;
+        alert(error.message || "Unable to update prospect contact.");
+      });
+    }
+
+    function deleteProspectRecord(index) {
+      const row = cachedProspectRecords[index];
+      if (!row || !confirm("Ei prospect contact data delete korben?")) return;
+      callServer("deleteProspectData", row.rowNum, globalAgentId).then(function(status) {
+        if (status === "Success") {
+          alert("Prospect contact deleted.");
+          loadProspectData();
+        } else {
+          alert("Delete failed: " + status);
+        }
+      }).catch(function(error) {
+        alert(error.message || "Unable to delete prospect data.");
+      });
+    }
     const FIELD_LABELS = {
       timestamp: "Entry Date", authAgentId: "Agent ID", name: "Client Name", mobileNo: "Mobile Number",
       aadharNo: "Aadhaar No", panNo: "PAN No", dob: "Date of Birth", age: "Age", docDate: "DOC Date",
@@ -331,7 +972,7 @@
     };
 
     const HIDDEN_VIEW_KEYS = new Set(["clientPhoto", "clientSign", "clientPhotoBase64", "clientSignBase64"]);
-    const DATE_KEYS = new Set(["dob", "docDate", "timestamp"]);
+    const DATE_KEYS = new Set(["dob", "docDate", "timestamp", "nextFollowupDate"]);
 
     function viewRecord(index) {
       currentModalIndex = index;
@@ -429,11 +1070,19 @@
           .map(key => detailRow(getFieldLabel(key), formatFieldValue(key, record[key]), mode))
           .join("");
         if (!rows) return "";
-        const gridClass = mode === "print" ? "grid grid-cols-2 gap-x-6" : "grid grid-cols-1 md:grid-cols-2 gap-x-6";
+        const gridClass = mode === "print" ? "grid grid-cols-2 gap-x-4" : "grid grid-cols-1 md:grid-cols-2 gap-x-6";
+        const sectionClass = mode === "print"
+          ? "border border-slate-200 rounded-md overflow-hidden pdf-keep-together"
+          : "border border-slate-200 rounded-md overflow-hidden";
+        const sectionStyle = mode === "print" ? 'style="break-inside: avoid; page-break-inside: avoid;"' : "";
+        const headingClass = mode === "print"
+          ? "pdf-section-heading bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest px-2 py-1.5"
+          : "bg-slate-900 text-white text-xs font-black uppercase tracking-widest px-3 py-2";
+        const bodyClass = mode === "print" ? `pdf-section-body ${gridClass} text-[10px] p-2` : `${gridClass} text-xs p-3`;
         return `
-          <section class="border border-slate-200 rounded-md overflow-hidden">
-            <h3 class="bg-slate-900 text-white text-xs font-black uppercase tracking-widest px-3 py-2">${escapeHtml(section.title)}</h3>
-            <div class="${gridClass} text-xs p-3">${rows}</div>
+          <section class="${sectionClass}" ${sectionStyle}>
+            <h3 class="${headingClass}">${escapeHtml(section.title)}</h3>
+            <div class="${bodyClass}">${rows}</div>
           </section>`;
       }).join("");
     }
@@ -573,9 +1222,12 @@
     }
 
     function detailRow(label, value, mode) {
-      const labelClass = mode === "print" ? "w-36" : "w-40";
+      const labelClass = mode === "print" ? "w-28" : "w-40";
+      const rowClass = mode === "print"
+        ? "pdf-detail-row flex border-b border-slate-200 py-0.5 gap-2 min-w-0 leading-tight pdf-keep-together"
+        : "flex border-b border-slate-200 py-1.5 gap-3 min-w-0";
       return `
-        <div class="flex border-b border-slate-200 py-1.5 gap-3 min-w-0">
+        <div class="${rowClass}" style="break-inside: avoid; page-break-inside: avoid;">
           <div class="${labelClass} shrink-0 font-bold text-slate-700">${escapeHtml(label)}</div>
           <div class="flex-1 text-slate-950 break-words">${escapeHtml(cleanValue(value))}</div>
         </div>`;
@@ -589,28 +1241,28 @@
 
       const printArea = document.getElementById("printArea");
       printArea.innerHTML = `
-        <div class="p-8 bg-white text-black font-sans">
-          <div class="border-2 border-slate-900 p-6 min-h-[10.5in] relative">
-            <div class="flex justify-between gap-6 border-b-2 border-slate-900 pb-4">
+        <div class="pdf-document p-4 bg-white text-black font-sans text-[10px] leading-tight">
+          <div class="pdf-page border-2 border-slate-900 p-4 relative">
+            <div class="flex justify-between gap-4 border-b-2 border-slate-900 pb-3 pdf-keep-together" style="break-inside: avoid; page-break-inside: avoid;">
               <div>
-                <h1 class="text-2xl font-black tracking-wide">CLIENT DETAILS APPLICATION FORM</h1>
-                <p class="text-xs font-bold uppercase mt-1">Life Insurance Corporation Digital Proposal Record</p>
-                <h2 class="text-xl font-black mt-4">${escapeHtml(cleanValue(record.name))}</h2>
+                <h1 class="pdf-title text-xl font-black tracking-wide">CLIENT DETAILS APPLICATION FORM</h1>
+                <p class="pdf-subtitle text-[10px] font-bold uppercase mt-1">Life Insurance Corporation Digital Proposal Record</p>
+                <h2 class="pdf-client-name text-lg font-black mt-3">${escapeHtml(cleanValue(record.name))}</h2>
                 <p class="text-[11px] mt-1">${escapeHtml(formatAddress(record))}</p>
                 <p class="text-[11px] mt-2"><b>Generated:</b> ${escapeHtml(new Date().toLocaleDateString("en-IN"))}</p>
               </div>
-              <div class="w-32 h-40 border border-slate-500 flex items-center justify-center bg-slate-50 text-[10px] text-center overflow-hidden">
-                ${photo ? `<img src="${escapeHtml(photo)}" class="w-full h-full object-contain" alt="Client Photo">` : "CLIENT PHOTO"}
+              <div class="border border-slate-500 flex items-center justify-center bg-slate-50 text-[10px] text-center overflow-hidden shrink-0" style="width: 92px; height: 116px;">
+                ${photo ? `<img src="${escapeHtml(photo)}" style="max-width: 86px; max-height: 110px; width: auto; height: auto; object-fit: contain;" alt="Client Photo">` : "CLIENT PHOTO"}
               </div>
             </div>
 
-            <div class="space-y-4 mt-4">${detailsHtml}</div>
+            <div class="space-y-2 mt-3">${detailsHtml}</div>
 
-            <div class="grid grid-cols-2 gap-10 mt-10 items-end text-center text-[11px] font-bold">
-              <div class="pt-12 border-t border-black">Agent Authorized Seal / Signature</div>
+            <div class="pdf-signature-row grid grid-cols-2 gap-8 mt-8 items-end text-center text-[10px] font-bold pdf-keep-together" style="break-inside: avoid; page-break-inside: avoid;">
+              <div class="pt-10 border-t border-black">Agent Authorized Seal / Signature</div>
               <div>
-                <div class="h-20 border-b border-black flex items-end justify-center mb-2">
-                  ${sign ? `<img src="${escapeHtml(sign)}" class="max-h-16 object-contain" alt="Client Signature">` : ""}
+                <div class="h-16 border-b border-black flex items-end justify-center mb-2">
+                  ${sign ? `<img src="${escapeHtml(sign)}" class="max-h-12 object-contain" alt="Client Signature">` : ""}
                 </div>
                 Policyholder Signature
               </div>
@@ -622,9 +1274,13 @@
     function printSingleRecord() {
       preparePrintArea();
       const element = document.getElementById('printArea');
+      element.classList.add('print-mode');
       element.classList.remove('hidden');
       window.print();
-      setTimeout(() => element.classList.add('hidden'), 500);
+      setTimeout(() => {
+        element.classList.add('hidden');
+        element.classList.remove('print-mode');
+      }, 500);
     }
 
     function toggleShareMenu() {
@@ -646,7 +1302,8 @@
         margin: 0.25,
         filename: `LIC_Record_${String(clientName || "Client").replace(/\s+/g, '_')}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: "#ffffff" },
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['.pdf-keep-together', 'section', 'tr'] },
         jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
       };
     }
@@ -657,74 +1314,56 @@
       return false;
     }
 
-    function downloadClientPdf() {
-      closeShareMenu();
-      if (!ensurePdfLibrary()) return;
-
-      preparePrintArea();
-      const record = getCurrentRecord();
-      const element = document.getElementById('printArea');
-      element.classList.remove('hidden');
-
-      html2pdf().set(getPdfOptions(record.name)).from(element).save().then(() => {
-        element.classList.add('hidden');
-      }).catch((error) => {
-        element.classList.add('hidden');
-        alert((error && error.message) ? error.message : "Unable to generate PDF. Please try Print instead.");
-      });
+    function safeFilePart(value) {
+      return String(value || "Client").trim().replace(/[^\w-]+/g, "_").replace(/^_+|_+$/g, "") || "Client";
     }
 
-    async function shareWithDevice() {
-      closeShareMenu();
-      if (!ensurePdfLibrary()) return;
+    function getShareBaseName(clientName) {
+      return `LIC_Record_${safeFilePart(clientName)}`;
+    }
 
-      preparePrintArea();
-      const record = getCurrentRecord();
+    async function createClientShareFile(record) {
+      if (!ensurePdfLibrary()) return null;
+
       const clientName = record.name || "Client";
-      const shareText = `LIC client details PDF for ${clientName}`;
-      const filename = `LIC_Record_${String(clientName).replace(/\s+/g, '_')}.pdf`;
-      const element = document.getElementById('printArea');
-      element.classList.remove('hidden');
+      const baseName = getShareBaseName(clientName);
+      const element = document.getElementById("printArea");
+      preparePrintArea();
+      element.classList.remove("hidden");
 
       try {
-        const blob = await html2pdf().set(getPdfOptions(clientName)).from(element).outputPdf('blob');
-        const file = new File([blob], filename, { type: "application/pdf" });
-        element.classList.add('hidden');
+        const pdfWorker = html2pdf().set(getPdfOptions(clientName)).from(element);
+        const pdfBlob = await pdfWorker.outputPdf("blob");
 
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            title: `LIC Record - ${clientName}`,
-            text: shareText,
-            files: [file]
-          });
-          return;
-        }
-
-        if (navigator.share) {
-          await navigator.share({
-            title: `LIC Record - ${clientName}`,
-            text: shareText
-          });
-          return;
-        }
-
-        alert("Device Share ei browser-e available noy. Download PDF or WhatsApp option use korun.");
-      } catch (error) {
-        element.classList.add('hidden');
-        if (navigator.share) {
-          navigator.share({
-          title: `LIC Record - ${clientName}`,
-          text: shareText
-          }).catch(() => {});
-        } else {
-          alert((error && error.message) ? error.message : "Device Share failed. Download PDF option use korun.");
-        }
+        return new File([pdfBlob], `${baseName}.pdf`, { type: "application/pdf" });
+      } finally {
+        element.classList.add("hidden");
       }
     }
 
-    function sharePdfViaWhatsApp() {
+    function getWhatsAppUrl(record, filesCreated) {
+      const clientName = record.name || "Client";
+      const clientMobile = String(record.mobileNo || record.whatsapp || "").replace(/\D/g, "");
+      const message = encodeURIComponent(
+        filesCreated
+          ? `Hello ${clientName}, LIC record PDF is ready. Please check the attached file.`
+          : `Hello ${clientName}, LIC record PDF is ready.`
+      );
+      if (!clientMobile) return `https://wa.me/?text=${message}`;
+
+      const whatsappNumber = clientMobile.length === 10 ? `91${clientMobile}` : clientMobile;
+      return `https://wa.me/${whatsappNumber}?text=${message}`;
+    }
+
+    function downloadPdfAndOpenWhatsApp(file, record) {
+      downloadBlob(file, file.name);
+      const whatsappUrl = getWhatsAppUrl(record, true);
+      setTimeout(() => window.open(whatsappUrl, "_blank"), 700);
+      alert("PDF download hocche. WhatsApp khule gele downloaded PDF manually attach korun.");
+    }
+
+    async function shareViaWhatsApp() {
       closeShareMenu();
-      if (!ensurePdfLibrary()) return;
 
       const record = getCurrentRecord();
       if (!record || Object.keys(record).length === 0) {
@@ -732,33 +1371,77 @@
         return;
       }
 
-      const clientName = record.name || "Client";
-      const clientMobile = String(record.mobileNo || "").replace(/\D/g, "");
-      if(!clientMobile) {
-        alert("Client mobile number not found.");
-        return;
+      const shareBtn = document.getElementById("modalShareBtn");
+      const originalText = shareBtn ? shareBtn.innerText : "";
+      if (shareBtn) {
+        shareBtn.innerText = "Preparing...";
+        shareBtn.disabled = true;
       }
 
-      const whatsappNumber = clientMobile.length === 10 ? `91${clientMobile}` : clientMobile;
-      const message = encodeURIComponent(
-        `Hello ${clientName}, your PDF has been generated successfully. Please attach the downloaded PDF file and send it here.`
-      );
-      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${message}`;
+      try {
+        const file = await createClientShareFile(record);
+        if (!file) return;
+        const shareData = {
+          title: `LIC Record - ${record.name || "Client"}`,
+          text: "LIC record PDF.",
+          files: [file]
+        };
+
+        if (navigator.share && navigator.canShare?.(shareData)) {
+          try {
+            await navigator.share(shareData);
+            return;
+          } catch (shareError) {
+            console.warn("Direct WhatsApp file share failed, using download fallback:", shareError);
+          }
+        }
+
+        downloadPdfAndOpenWhatsApp(file, record);
+      } catch (error) {
+        console.error("WhatsApp sharing failed:", error);
+        alert((error && error.message) ? error.message : "WhatsApp share possible holo na. Please try again.");
+      } finally {
+        if (shareBtn) {
+          shareBtn.innerText = originalText;
+          shareBtn.disabled = false;
+        }
+      }
+    }
+
+    function downloadClientPdf() {
+      if (!ensurePdfLibrary()) return;
 
       preparePrintArea();
-      const element = document.getElementById('printArea');
-      element.classList.remove('hidden');
+      const record = getCurrentRecord();
+      const element = document.getElementById("printArea");
+      element.classList.remove("hidden");
 
-      html2pdf().set(getPdfOptions(clientName)).from(element).save().then(() => {
-        element.classList.add('hidden');
-        setTimeout(() => {
-          window.open(whatsappUrl, "_blank");
-        }, 1200);
+      html2pdf().set(getPdfOptions(record.name)).from(element).save().then(() => {
+        element.classList.add("hidden");
       }).catch((error) => {
         console.error("PDF generation failed:", error);
-        element.classList.add('hidden');
-        alert("Unable to generate PDF.");
+        element.classList.add("hidden");
+        alert((error && error.message) ? error.message : "Unable to generate PDF. Please try Print instead.");
       });
+    }
+
+    async function shareWithDevice() {
+      await shareViaWhatsApp();
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function sharePdfViaWhatsApp() {
+      return shareViaWhatsApp();
     }
     function closeModal() {
       closeShareMenu();
@@ -766,7 +1449,7 @@
     }
 
     function logout() {
-      globalAgentId = ""; cachedAgentRecords = []; isAgentVerified = false;
+      globalAgentId = ""; cachedAgentRecords = []; cachedProspectRecords = []; isAgentVerified = false; adminUsername = ""; adminPassword = "";
       document.getElementById("clientRegisterForm").reset();
       document.getElementById("licModalForm").reset();
       document.getElementById("username").value = "";
@@ -774,6 +1457,7 @@
       
       document.getElementById("publicNav").classList.remove("hidden");
       document.getElementById("agentNavInfo").classList.add("agent-nav-hidden");
+      setDashboardAgentPhoto("", "Agent");
       
       document.getElementById("mobilePublicGroup").classList.remove("hidden");
       document.getElementById("mobileAgentGroup").classList.add("hidden");
@@ -782,7 +1466,7 @@
       showPage('home');
     }
 
-    // প্যান কার্ড রিয়েল-টাইম ভ্যালিডেশন এবং সরাসরি ইরর প্রদর্শন
+    // à¦ªà§à¦¯à¦¾à¦¨ à¦•à¦¾à¦°à§à¦¡ à¦°à¦¿à¦¯à¦¼à§‡à¦²-à¦Ÿà¦¾à¦‡à¦® à¦­à§à¦¯à¦¾à¦²à¦¿à¦¡à§‡à¦¶à¦¨ à¦à¦¬à¦‚ à¦¸à¦°à¦¾à¦¸à¦°à¦¿ à¦‡à¦°à¦° à¦ªà§à¦°à¦¦à¦°à§à¦¶à¦¨
     document.getElementById("panNoInput").addEventListener("input", function (e) {
       let value = e.target.value.toUpperCase();
       value = value.replace(/[^A-Z0-9]/g, '');
@@ -812,3 +1496,6 @@
         e.target.classList.remove("border-red-500", "bg-red-50", "border-green-500");
       }
     });
+
+
+ 

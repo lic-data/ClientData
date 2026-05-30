@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <base target="_top">
@@ -9,11 +9,11 @@
   <style>
     .page-section { display: none; }
     .page-section.active { display: block; }
-    /* সার্ভিস কার্ডগুলোর সুন্দর লুকের জন্য */
+    /* Service cards */
     .service-card { transition: all 0.3s ease; }
     .service-card:hover { transform: translateY(-5px); }
     
-    /* 🔒 নিশ্চিতভাবে এজেন্ট ইনফো হাইড রাখার জন্য কাস্টম সিএসএস ট্রিক */
+    /* Hide agent nav info until login */
     .agent-nav-hidden { display: none !important; }
     
     @media print {
@@ -50,8 +50,25 @@
       <div class="hidden md:flex space-x-6 font-semibold items-center" id="publicNav">
         <button onclick="showPage('home')" class="hover:text-yellow-400 transition cursor-pointer">Home</button>
         <button onclick="showPage('about')" class="hover:text-yellow-400 transition cursor-pointer">Our Services</button>
-        <button onclick="showPage('register')" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg text-white text-sm font-bold shadow-lg transition transform hover:scale-105 cursor-pointer">Register Client</button>
-        <button onclick="showPage('login')" id="loginNavBtn" class="bg-yellow-500 hover:bg-yellow-600 px-4 py-2 rounded-lg text-blue-900 text-sm font-bold shadow-lg transition cursor-pointer">Agent Login</button>
+        <div class="relative group">
+          <button class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg text-white text-sm font-bold shadow-lg transition transform hover:scale-105 cursor-pointer">Client Entry</button>
+          <div class="absolute right-0 pt-2 w-56 hidden group-hover:block">
+            <div class="bg-white text-slate-800 rounded-lg shadow-xl border border-slate-200 overflow-hidden">
+              <button onclick="showPage('register')" class="block w-full text-left px-4 py-3 text-sm hover:bg-green-50 font-bold">Client Full Data</button>
+              <button onclick="showPage('prospectEntry')" class="block w-full text-left px-4 py-3 text-sm hover:bg-amber-50 font-bold">Prospect Contact Data</button>
+            </div>
+          </div>
+        </div>
+        <div class="relative group">
+          <button id="loginNavBtn" class="bg-yellow-500 hover:bg-yellow-600 px-4 py-2 rounded-lg text-blue-900 text-sm font-bold shadow-lg transition cursor-pointer">Agent</button>
+          <div class="absolute right-0 pt-2 w-48 hidden group-hover:block">
+            <div class="bg-white text-slate-800 rounded-lg shadow-xl border border-slate-200 overflow-hidden">
+              <button onclick="openLoginMode('agent')" class="block w-full text-left px-4 py-3 text-sm hover:bg-blue-50 font-bold">Agent Login</button>
+              <button onclick="openLoginMode('admin')" class="block w-full text-left px-4 py-3 text-sm hover:bg-slate-50 font-bold">Admin Login</button>
+              <button onclick="showPage('agentSignup')" class="block w-full text-left px-4 py-3 text-sm hover:bg-green-50 font-bold">Agent Signup</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div id="agentNavInfo" class="agent-nav-hidden md:flex items-center space-x-4">
@@ -72,10 +89,13 @@
       <div class="px-4 pt-3 pb-6 space-y-3 font-medium text-center">
         <button onclick="showPage('home'); toggleMobileMenu();" class="block w-full py-2.5 rounded-lg text-slate-100 hover:bg-blue-900 transition">Home</button>
         <button onclick="showPage('about'); toggleMobileMenu();" class="block w-full py-2.5 rounded-lg text-slate-100 hover:bg-blue-900 transition">Our Services</button>
-        <button onclick="showPage('register'); toggleMobileMenu();" class="block w-full bg-green-600 py-2.5 rounded-lg text-white font-bold shadow transition">Register Client</button>
+        <button onclick="showPage('register'); toggleMobileMenu();" class="block w-full bg-green-600 py-2.5 rounded-lg text-white font-bold shadow transition">Client Full Data</button>
+        <button onclick="showPage('prospectEntry'); toggleMobileMenu();" class="block w-full bg-amber-500 py-2.5 rounded-lg text-slate-950 font-bold shadow transition">Prospect Contact Data</button>
         
         <div id="mobilePublicGroup" class="pt-2 border-t border-blue-900/50">
-          <button onclick="showPage('login'); toggleMobileMenu();" class="block w-full bg-yellow-500 py-2.5 rounded-lg text-blue-950 font-bold shadow transition">Agent Login</button>
+          <button onclick="openLoginMode('agent'); toggleMobileMenu();" class="block w-full bg-yellow-500 py-2.5 rounded-lg text-blue-950 font-bold shadow transition">Agent Login</button>
+          <button onclick="openLoginMode('admin'); toggleMobileMenu();" class="block w-full bg-slate-100 py-2.5 rounded-lg text-slate-900 font-bold shadow transition">Admin Login</button>
+          <button onclick="showPage('agentSignup'); toggleMobileMenu();" class="block w-full py-2.5 rounded-lg text-slate-100 hover:bg-blue-900 transition">Agent Signup</button>
         </div>
         
         <div id="mobileAgentGroup" class="hidden pt-2 border-t border-blue-900/50 space-y-3">
@@ -101,9 +121,9 @@
         </p>
         <div class="flex flex-col sm:flex-row justify-center gap-4">
           <button onclick="showPage('register')" class="bg-green-500 hover:bg-green-600 text-white font-black px-10 py-5 rounded-2xl shadow-2xl transition transform hover:-translate-y-1 text-lg flex items-center justify-center gap-2 cursor-pointer">
-             📝 Start New Registration
+             Start New Registration
           </button>
-          <button onclick="showPage('login')" class="bg-white/10 hover:bg-white/20 text-white border-2 border-white/30 backdrop-blur-md font-bold px-10 py-5 rounded-2xl shadow-xl transition transform hover:-translate-y-1 text-lg cursor-pointer">
+          <button onclick="openLoginMode('agent')" class="bg-white/10 hover:bg-white/20 text-white border-2 border-white/30 backdrop-blur-md font-bold px-10 py-5 rounded-2xl shadow-xl transition transform hover:-translate-y-1 text-lg cursor-pointer">
              Agent Login Panel
           </button>
         </div>
@@ -112,17 +132,17 @@
 
     <div class="max-w-6xl mx-auto px-4 py-16 grid grid-cols-1 md:grid-cols-3 gap-8">
       <div class="bg-white p-8 rounded-3xl shadow-lg border-b-4 border-blue-600 hover:shadow-2xl transition group">
-        <div class="text-4xl mb-4 transform group-hover:scale-125 transition duration-300">⚡</div>
+        <div class="text-sm font-black mb-4 transform group-hover:scale-125 transition duration-300">FAST</div>
         <h3 class="text-xl font-bold text-blue-900 mb-2">Instant Verification</h3>
         <p class="text-slate-500 text-sm">Validate Agent IDs and verify credentials in real-time before data transmission to Google Cloud.</p>
       </div>
       <div class="bg-white p-8 rounded-3xl shadow-lg border-b-4 border-green-600 hover:shadow-2xl transition group">
-        <div class="text-4xl mb-4 transform group-hover:scale-125 transition duration-300">📸</div>
+        <div class="text-sm font-black mb-4 transform group-hover:scale-125 transition duration-300">IMG</div>
         <h3 class="text-xl font-bold text-blue-900 mb-2">Media Optimized</h3>
         <p class="text-slate-500 text-sm">Automated 1MB image compression for passport photos and signature specimens ensuring fast uploads.</p>
       </div>
       <div class="bg-white p-8 rounded-3xl shadow-lg border-b-4 border-yellow-500 hover:shadow-2xl transition group">
-        <div class="text-4xl mb-4 transform group-hover:scale-125 transition duration-300">📄</div>
+        <div class="text-sm font-black mb-4 transform group-hover:scale-125 transition duration-300">PDF</div>
         <h3 class="text-xl font-bold text-blue-900 mb-2">One-Click PDF</h3>
         <p class="text-slate-500 text-sm">Instantly generate professional LIC proposal summaries and share directly via WhatsApp to clients.</p>
       </div>
@@ -174,54 +194,54 @@
   <section id="about" class="page-section max-w-6xl mx-auto px-4 py-16">
     <div class="text-center mb-12">
       <div class="inline-block bg-blue-100 text-blue-800 px-4 py-1 rounded-full text-xs font-bold uppercase mb-3 tracking-widest">Portal Features</div>
-      <h2 class="text-3xl md:text-4xl font-black text-blue-900 tracking-tight">আমাদের ডিজিটাল পোর্টালের সুবিধাসমূহ</h2>
-      <p class="text-slate-500 max-w-2xl mx-auto mt-2 text-sm md:text-base">LIC ডিজিটাল ক্লায়েন্ট রেজিস্ট্রেশন ডেস্কের মাধ্যমে এজেন্টরা খুব সহজেই তাদের সমস্ত কাজ সুরক্ষিতভাবে সম্পন্ন করতে পারবেন।</p>
+      <h2 class="text-3xl md:text-4xl font-black text-blue-900 tracking-tight">Digital Portal Features</h2>
+      <p class="text-slate-500 max-w-2xl mx-auto mt-2 text-sm md:text-base">Agents can securely submit client full data, prospect contact data, and manage records from one simple LIC digital portal.</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 service-card">
-        <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center text-2xl mb-4">🛡️</div>
-        <h3 class="text-lg font-bold text-slate-800 mb-2">১০০% সুরক্ষিত ডাটাবেস</h3>
-        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">ক্লায়েন্টদের সমস্ত ব্যক্তিগত এবং পলিসি সম্পর্কিত তথ্য সরাসরি গুগল ক্লাউড এবং গুগল শিটসের এনক্রিপ্টেড ডাটাবেসে জমা হয়, যা সম্পূর্ণ নিরাপদ।</p>
+        <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center text-sm font-black mb-4">🛡️</div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">Secure Database</h3>
+        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">Client personal and policy data is stored in Google Sheets through the Apps Script backend.</p>
       </div>
 
       <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 service-card">
-        <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-2xl mb-4">⚡</div>
-        <h3 class="text-lg font-bold text-slate-800 mb-2">ইনস্ট্যান্ট এজেন্ট ভেরিফিকেশন</h3>
-        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">ফর্ম সাবমিট করার আগে শুধুমাত্র এজেন্ট আইডি বা ইউজারনেম দিয়ে "Verify" বাটনে ক্লিক করলে স্বয়ংক্রিয়ভাবে ব্যাকএন্ড থেকে এজেন্টের নাম যাচাই হয়ে যায়।</p>
+        <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-sm font-black mb-4">ID</div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">Instant Agent Verification</h3>
+        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">Agent ID or username can be verified before submitting client or prospect data.</p>
       </div>
 
       <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 service-card">
-        <div class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center text-2xl mb-4">📉</div>
-        <h3 class="text-lg font-bold text-slate-800 mb-2">অটো ইমেজ কম্প্রেশন</h3>
-        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">গ্রাহকের ছবি এবং সিগনেচার আপলোড করার সাথে সাথে সিস্টেম ফাইলটিকে ১MB-র নিচে কমপ্রেস করে নেয়। ফলে ইন্টারনেট স্লো থাকলেও দ্রুত ফর্ম জমা হয়।</p>
+        <div class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center text-sm font-black mb-4">IMG</div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">Auto Image Compression</h3>
+        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">Photo and signature uploads are compressed for faster submission.</p>
       </div>
 
       <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 service-card">
-        <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center text-2xl mb-4">📊</div>
-        <h3 class="text-lg font-bold text-slate-800 mb-2">স্মার্ট ড্যাশবোর্ড প্যানেল</h3>
-        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">এজেন্টরা তাদের নির্দিষ্ট আইডি এবং পাসওয়ার্ড দিয়ে লগইন করে পূর্বে সাবমিট করা সকল ক্লায়েন্টের ডেটা একসাথে লেজার আকারে দেখতে ও এডিট করতে পারবেন।</p>
+        <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center text-sm font-black mb-4">DASH</div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">Smart Dashboard</h3>
+        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">Agents can view, edit, and delete contact data and manage full client records.</p>
       </div>
 
       <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 service-card">
-        <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center text-2xl mb-4">🖨️</div>
-        <h3 class="text-lg font-bold text-slate-800 mb-2">ওয়ান-ক্লিক প্রিন্ট ও পিডিএফ</h3>
-        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">যেকোনো গ্রাহকের ডেটা ড্যাশবোর্ড থেকে এক ক্লিকে প্রিন্ট করা যাবে অথবা সরাসরি স্ট্যান্ডার্ড প্রপোজাল শিট ফরম্যাটে পিডিএফ ডাউনলোড করা যাবে।</p>
+        <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center text-sm font-black mb-4">PDF</div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">Print and PDF</h3>
+        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">Full client data can be printed or downloaded as a PDF from the dashboard.</p>
       </div>
 
       <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 service-card">
-        <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center text-2xl mb-4">💬</div>
-        <h3 class="text-lg font-bold text-slate-800 mb-2">সরাসরি হোয়াটসঅ্যাপ শেয়ার</h3>
-        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">পিডিএফ তৈরি হওয়ার পর একটি বাটনের মাধ্যমেই সরাসরি গ্রাহকের মোবাইল নম্বরে হোয়াটসঅ্যাপ মেসেজ সহ ডিজিটাল রিসিট বা স্টেটমেন্ট পাঠানো সম্ভব।</p>
+        <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center text-sm font-black mb-4">WA</div>
+        <h3 class="text-lg font-bold text-slate-800 mb-2">WhatsApp Share</h3>
+        <p class="text-slate-600 text-xs md:text-sm leading-relaxed">PDF records can be prepared for WhatsApp sharing with the client.</p>
       </div>
     </div>
     
     <div class="mt-12 bg-blue-900 rounded-2xl p-8 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
       <div>
-        <h4 class="text-xl font-bold">এখনই কাজ শুরু করতে চান?</h4>
-        <p class="text-blue-200 text-xs md:text-sm mt-1">নতুন ক্লায়েন্টের তথ্য এন্ট্রি করতে নিচের বাটনে ক্লিক করে ফর্ম পেজে চলে যান।</p>
+        <h4 class="text-xl font-bold">Ready to start?</h4>
+        <p class="text-blue-200 text-xs md:text-sm mt-1">Choose client full data or prospect contact data from the Client Entry menu.</p>
       </div>
-      <button onclick="showPage('register')" class="bg-yellow-400 hover:bg-yellow-500 text-blue-950 font-black px-6 py-3 rounded-xl shadow transition whitespace-nowrap text-sm cursor-pointer">নতুন রেজিস্ট্রেশন করুন ➡️</button>
+      <button onclick="showPage('register')" class="bg-yellow-400 hover:bg-yellow-500 text-blue-950 font-black px-6 py-3 rounded-xl shadow transition whitespace-nowrap text-sm cursor-pointer">New Full Client Entry</button>
     </div>
   </section>
 
@@ -243,29 +263,29 @@
             <button type="button" onclick="verifyAgentId()" id="verifyIdBtn" class="bg-amber-500 hover:bg-amber-600 px-4 py-2 rounded text-slate-950 text-sm font-bold transition shadow-sm whitespace-nowrap cursor-pointer">Verify Agent</button>
             <span id="verifiedAgentName" class="text-sm font-bold text-green-700 hidden bg-green-50 border border-green-200 px-3 py-1.5 rounded"></span>
           </div>
-          <p id="verifyError" class="text-red-500 text-xs mt-1 hidden font-semibold">❌ Invalid Agent ID! Please check and try again.</p>
+          <p id="verifyError" class="text-red-500 text-xs mt-1 hidden font-semibold">Invalid Agent ID. Please check and try again.</p>
         </div>
 
         <h3 class="text-sm font-bold uppercase tracking-wider text-blue-700 border-b pb-1">1. Client Core Profile</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div><label class="text-xs font-medium">Full Name *</label><input type="text" name="name" placeholder="পুরো নাম" required class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Full Name *</label><input type="text" name="name" placeholder="Full name" required class="w-full border p-2 rounded text-sm"></div>
           <div>
             <label class="text-xs font-medium">Mobile No *</label>
-            <input type="tel" pattern="[0-9]{10}" maxlength="10" name="mobileNo" placeholder="মোবাইল নম্বর" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm">
+            <input type="tel" pattern="[0-9]{10}" maxlength="10" name="mobileNo" placeholder="Mobile number" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm">
           </div>
 
           <div>
             <label class="text-xs font-medium">Aadhar No</label>
-            <input type="tel" pattern="[0-9]{12}" maxlength="12" name="aadharNo" placeholder="আধার নম্বর" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm">
+            <input type="tel" pattern="[0-9]{12}" maxlength="12" name="aadharNo" placeholder="Aadhaar number" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm">
           </div>
 
           <div>
             <label class="text-xs font-medium">PAN No</label>
-            <input type="text" id="panNoInput" name="panNo" maxlength="10" placeholder="প্যান নম্বর" style="text-transform: uppercase;" class="w-full border p-2 rounded text-sm outline-none transition-all">
-            <p id="panError" class="text-red-500 text-[11px] font-medium mt-1 hidden">ভুল প্যান কার্ড নম্বর! ফরম্যাটটি এমন হতে হবে: ABCDE1234F</p>
+            <input type="text" id="panNoInput" name="panNo" maxlength="10" placeholder="PAN number" style="text-transform: uppercase;" class="w-full border p-2 rounded text-sm outline-none transition-all">
+            <p id="panError" class="text-red-500 text-[11px] font-medium mt-1 hidden">Invalid PAN number. Format must be ABCDE1234F.</p>
           </div>
           <div><label class="text-xs font-medium">Date of Birth</label><input type="date" name="dob" class="w-full border p-2 rounded text-sm"></div>
-          <div><label class="text-xs font-medium">Age</label><input type="number" name="age" placeholder="বয়স" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Age</label><input type="number" name="age" placeholder="Age" class="w-full border p-2 rounded text-sm"></div>
           <div><label class="text-xs font-medium">DOC Date</label><input type="date" name="docDate" class="w-full border p-2 rounded text-sm"></div>
           <div>
             <label class="text-xs font-medium">Gender</label>
@@ -275,36 +295,36 @@
             <label class="text-xs font-medium">Marital Status</label>
             <select name="maritalStatus" class="w-full border p-2 rounded text-sm"><option>Unmarried</option><option>Married</option></select>
           </div>
-          <div><label class="text-xs font-medium">Height</label><input type="text" name="height" placeholder=" উচ্চতা" class="w-full border p-2 rounded text-sm"></div>
-          <div><label class="text-xs font-medium">Weight</label><input type="text" name="weight" placeholder="ওজন" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Height</label><input type="text" name="height" placeholder="Height" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Weight</label><input type="text" name="weight" placeholder="Weight" class="w-full border p-2 rounded text-sm"></div>
         </div>
 
         <h3 class="text-sm font-bold uppercase tracking-wider text-blue-700 border-b pb-1">2. Residential Address</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div><label class="text-xs font-medium">Village/Street</label><input type="text" name="village" placeholder="গ্রাম" class="w-full border p-2 rounded text-sm"></div>
-          <div><label class="text-xs font-medium">Post Office (P.O.)</label><input type="text" name="po" placeholder="পোষ্ট অফিস" class="w-full border p-2 rounded text-sm"></div>
-          <div><label class="text-xs font-medium">PIN Code</label><input type="tel" pattern="[0-9]{6}" maxlength="6" name="pin" placeholder="পিন কোড" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm"></div>
-          <div><label class="text-xs font-medium">Police Station (P.S.)</label><input type="text" name="ps" placeholder="থানা" class="w-full border p-2 rounded text-sm"></div>
-          <div><label class="text-xs font-medium">District</label><input type="text" name="district" placeholder="জেলা" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Village/Street</label><input type="text" name="village" placeholder="Village or street" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Post Office (P.O.)</label><input type="text" name="po" placeholder="Post office" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">PIN Code</label><input type="tel" pattern="[0-9]{6}" maxlength="6" name="pin" placeholder="PIN code" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Police Station (P.S.)</label><input type="text" name="ps" placeholder="Police station" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">District</label><input type="text" name="district" placeholder="District" class="w-full border p-2 rounded text-sm"></div>
         </div>
 
         <h3 class="text-sm font-bold uppercase tracking-wider text-blue-700 border-b pb-1">3. Family Tree & Nominee Details</h3>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <div class="col-span-2"><label class="text-xs font-medium">Father Name</label><input type="text" name="fatherName" placeholder="বাবার নাম" class="w-full border p-2 rounded text-sm"></div>
-          <div class="col-span-2"><label class="text-xs font-medium">Father Age</label><input type="number" name="fatherAge" placeholder="বাবার বয়স" class="w-full border p-2 rounded text-sm"></div>
-          <div class="col-span-2"><label class="text-xs font-medium">Mother Name</label><input type="text" name="motherName" placeholder="মায়ের নাম" class="w-full border p-2 rounded text-sm"></div>
-          <div class="col-span-2"><label class="text-xs font-medium">Mother Age</label><input type="number" name="motherAge" placeholder="মায়ের বয়স" class="w-full border p-2 rounded text-sm"></div>
-          <div class="col-span-2"><label class="text-xs font-medium">Spouse Name</label><input type="text" name="spouseName" placeholder="স্বামী/স্ত্রী নাম" class="w-full border p-2 rounded text-sm"></div>
-          <div class="col-span-2"><label class="text-xs font-medium">Spouse Age</label><input type="number" name="spouseAge" placeholder="স্বামী/স্ত্রী বয়স" class="w-full border p-2 rounded text-sm"></div>
-          <div class="col-span-2"><label class="text-xs font-medium">Nominee Name</label><input type="text" name="nomineeName" placeholder="নমিনি নাম" class="w-full border p-2 rounded text-sm"></div>
-          <div class="col-span-2"><label class="text-xs font-medium">Nominee Age</label><input type="number" name="nomineeAge" placeholder="নমিনি বয়স" class="w-full border p-2 rounded text-sm"></div>
+          <div class="col-span-2"><label class="text-xs font-medium">Father Name</label><input type="text" name="fatherName" placeholder="Father name" class="w-full border p-2 rounded text-sm"></div>
+          <div class="col-span-2"><label class="text-xs font-medium">Father Age</label><input type="number" name="fatherAge" placeholder="Father age" class="w-full border p-2 rounded text-sm"></div>
+          <div class="col-span-2"><label class="text-xs font-medium">Mother Name</label><input type="text" name="motherName" placeholder="Mother name" class="w-full border p-2 rounded text-sm"></div>
+          <div class="col-span-2"><label class="text-xs font-medium">Mother Age</label><input type="number" name="motherAge" placeholder="Mother age" class="w-full border p-2 rounded text-sm"></div>
+          <div class="col-span-2"><label class="text-xs font-medium">Spouse Name</label><input type="text" name="spouseName" placeholder="Spouse name" class="w-full border p-2 rounded text-sm"></div>
+          <div class="col-span-2"><label class="text-xs font-medium">Spouse Age</label><input type="number" name="spouseAge" placeholder="Spouse age" class="w-full border p-2 rounded text-sm"></div>
+          <div class="col-span-2"><label class="text-xs font-medium">Nominee Name</label><input type="text" name="nomineeName" placeholder="Nominee name" class="w-full border p-2 rounded text-sm"></div>
+          <div class="col-span-2"><label class="text-xs font-medium">Nominee Age</label><input type="number" name="nomineeAge" placeholder="Nominee age" class="w-full border p-2 rounded text-sm"></div>
         </div>
 
         <h3 class="text-sm font-bold uppercase tracking-wider text-blue-700 border-b pb-1">4. Bank & Automatic Debit Parameters</h3>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label class="text-xs font-medium block mb-1">A/C Holder Name *</label>
-            <input type="text" name="acHolderName" required placeholder="অ্যাকাউন্ট হোল্ডারের নাম" class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500">
+            <input type="text" name="acHolderName" required placeholder="Account holder name" class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500">
           </div>
           <div>
             <label class="text-xs font-medium block mb-1">Bank Name *</label>
@@ -330,11 +350,11 @@
           </div>
           <div>
             <label class="text-xs font-medium block mb-1">IFSC Code *</label>
-            <input type="text" name="ifscCode" required maxlength="11" placeholder="IFSC কোড (১১ ডিজিট)" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')" class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500">
+            <input type="text" name="ifscCode" required maxlength="11" placeholder="IFSC code" style="text-transform: uppercase;" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')" class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500">
           </div>
           <div>
             <label class="text-xs font-medium block mb-1">A/C Number *</label>
-            <input type="tel" name="acNo" required placeholder="অ্যাকাউন্ট নম্বর" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500">
+            <input type="tel" name="acNo" required placeholder="Account number" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500">
           </div>
           <div>
             <label class="text-xs font-medium block mb-1">A/C Debit Preferred Date *</label>
@@ -370,12 +390,12 @@
             <label class="text-xs font-medium block mb-1">Education Background *</label>
             <select name="educationalQualification" required class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500 bg-white">
               <option value="" disabled selected>Select Education</option>
-              <option value="BELOW MATRIC">BELOW MATRIC (১০ম শ্রেণীর নিচে)</option>
-              <option value="MATRIC / 10TH PASS">MATRIC / 10TH PASS (১০ম শ্রেণী পাস)</option>
-              <option value="HIGHER SECONDARY / 12TH PASS">HIGHER SECONDARY / 12TH PASS (উচ্চ মাধ্যমিক)</option>
-              <option value="DIPLOMA">DIPLOMA (ডিপ্লোমা)</option>
-              <option value="GRADUATE">GRADUATE (স্নাতক / বি.এ/ বি.এসসি/ বি.কম)</option>
-              <option value="POST GRADUATE">POST GRADUATE (স্নাতকোটত্তর / এম.এ)</option>
+              <option value="BELOW MATRIC">BELOW MATRIC</option>
+              <option value="MATRIC / 10TH PASS">MATRIC / 10TH PASS</option>
+              <option value="HIGHER SECONDARY / 12TH PASS">HIGHER SECONDARY / 12TH PASS</option>
+              <option value="DIPLOMA">DIPLOMA</option>
+              <option value="GRADUATE">GRADUATE</option>
+              <option value="POST GRADUATE">POST GRADUATE</option>
               <option value="PROFESSIONAL (DOCTOR/ENGINEER/CA)">PROFESSIONAL (DOCTOR / ENGINEER / CA)</option>
             </select>
           </div>
@@ -383,26 +403,26 @@
             <label class="text-xs font-medium block mb-1">Source of Income *</label>
             <select name="sourceOfIncome" required class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500 bg-white">
               <option value="" disabled selected>Select Source of Income</option>
-              <option value="AGRICULTURE">AGRICULTURE (কৃষি কাজ)</option>
-              <option value="BUSINESS / TRADE">BUSINESS / TRADE (ব্যবসা)</option>
-              <option value="SERVICE (GOVERNMENT)">SERVICE (সরকারি চাকরি)</option>
-              <option value="SERVICE (PRIVATE)">SERVICE (বেসরকারি চাকরি)</option>
-              <option value="PROFESSIONAL PRACTICE">PROFESSIONAL PRACTICE (ডাক্তার/উকিল/শিক্ষক)</option>
-              <option value="PENSION / RENTAL INCOME">PENSION / RENTAL INCOME (পেনশন / বাড়ি ভাড়া)</option>
-              <option value="HOUSEWIFE / DEPENDENT">HOUSEWIFE / DEPENDENT (গৃহিণী / নির্ভরশীল)</option>
+              <option value="AGRICULTURE">AGRICULTURE</option>
+              <option value="BUSINESS / TRADE">BUSINESS / TRADE</option>
+              <option value="SERVICE (GOVERNMENT)">SERVICE (GOVERNMENT)</option>
+              <option value="SERVICE (PRIVATE)">SERVICE (PRIVATE)</option>
+              <option value="PROFESSIONAL PRACTICE">PROFESSIONAL PRACTICE</option>
+              <option value="PENSION / RENTAL INCOME">PENSION / RENTAL INCOME</option>
+              <option value="HOUSEWIFE / DEPENDENT">HOUSEWIFE / DEPENDENT</option>
             </select>
           </div>
           <div>
             <label class="text-xs font-medium block mb-1">Annual Income *</label>
             <select name="annualIncome" required class="w-full border p-2 rounded text-sm outline-none focus:border-blue-500 bg-white">
               <option value="" disabled selected>Select Annual Income</option>
-              <option value="UP TO 50,000">UP TO ₹50,000 (৫০ হাজার টাকা পর্যন্ত)</option>
-              <option value="50,001 TO 1,00,000">₹50,001 TO ₹1,00,000 (৫০ হাজার থেকে ১ লক্ষ)</option>
-              <option value="1,00,001 TO 1,50,000">₹1,00,001 TO ₹1,50,000 (১ লক্ষ থেকে ১.৫ লক্ষ)</option>
-              <option value="1,50,001 TO 2,50,000">₹1,50,001 TO ₹2,50,000 (১.৫ লক্ষ থেকে ২.৫ লক্ষ)</option>
-              <option value="2,50,001 TO 5,00,000">₹2,50,001 TO ₹5,00,000 (২.৫ লক্ষ থেকে ৫ লক্ষ)</option>
-              <option value="5,00,001 TO 10,00,000">₹5,00,001 TO ₹10,00,000 (৫ লক্ষ থেকে ১০ লক্ষ)</option>
-              <option value="ABOVE 10,00,000">ABOVE ₹10,00,000 (১০ লক্ষ টাকার উপরে)</option>
+              <option value="UP TO 50,000">UP TO 50,000</option>
+              <option value="50,001 TO 1,00,000">50,001 TO 1,00,000</option>
+              <option value="1,00,001 TO 1,50,000">1,00,001 TO 1,50,000</option>
+              <option value="1,50,001 TO 2,50,000">1,50,001 TO 2,50,000</option>
+              <option value="2,50,001 TO 5,00,000">2,50,001 TO 5,00,000</option>
+              <option value="5,00,001 TO 10,00,000">5,00,001 TO 10,00,000</option>
+              <option value="ABOVE 10,00,000">ABOVE 10,00,000</option>
             </select>
           </div>
         </div>
@@ -416,7 +436,7 @@
         <h3 class="text-sm font-bold uppercase tracking-wider text-blue-700 border-b pb-1">7. Media Attachments (Max 1MB Auto-Compressed)</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div class="p-4 bg-slate-100 rounded-lg border-2 border-dashed border-slate-300">
-            <label class="block text-sm font-bold text-slate-700 mb-2">📷 Client Photograph *</label>
+            <label class="block text-sm font-bold text-slate-700 mb-2">Client Photograph *</label>
             <input type="file" accept="image/*" capture="user" onchange="processImageFile(this, 'photoPreview', 'photoBase64')" class="w-full text-xs">
             <input type="hidden" id="photoBase64" name="clientPhotoBase64">
             <div class="mt-3 flex justify-center bg-white p-2 rounded border max-h-48 overflow-hidden">
@@ -425,7 +445,7 @@
           </div>
 
           <div class="p-4 bg-slate-100 rounded-lg border-2 border-dashed border-slate-300">
-            <label class="block text-sm font-bold text-slate-700 mb-2">✍️ Client Signature *</label>
+            <label class="block text-sm font-bold text-slate-700 mb-2">Client Signature *</label>
             <input type="file" accept="image/*" capture="environment" onchange="processImageFile(this, 'signPreview', 'signBase64')" class="w-full text-xs">
             <input type="hidden" id="signBase64" name="clientSignBase64">
             <div class="mt-3 flex justify-center bg-white p-2 rounded border max-h-48 overflow-hidden">
@@ -441,65 +461,276 @@
     </div>
   </section>
 
+  <section id="prospectEntry" class="page-section max-w-5xl mx-auto px-4 py-10">
+    <div class="bg-white rounded-xl shadow-lg border-t-4 border-amber-500 p-6 md:p-8">
+      <div class="text-center mb-6">
+        <h2 class="text-2xl font-bold text-slate-900">Prospect Contact Data Entry</h2>
+        <p class="text-sm text-slate-500">Agent ID verify kore prospect client contact data submit korun.</p>
+      </div>
+      <form id="publicProspectRegisterForm" onsubmit="handlePublicProspectRegister(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-slate-700">
+        <div class="md:col-span-3">
+          <label class="text-xs font-medium">Agent ID / Username *</label>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <input type="text" name="authAgentId" id="publicProspectAuthAgentId" required oninput="resetPublicProspectVerification()" class="w-full sm:w-64 border p-2 rounded text-sm">
+            <button type="button" onclick="verifyPublicProspectAgent()" id="publicProspectVerifyBtn" class="bg-amber-500 hover:bg-amber-600 px-4 py-2 rounded text-slate-950 text-sm font-bold whitespace-nowrap cursor-pointer">Verify</button>
+            <p id="publicProspectVerifiedAgentName" class="hidden text-green-700 text-sm font-bold sm:ml-2"></p>
+          </div>
+          <p id="publicProspectVerifyError" class="hidden text-red-500 text-xs font-medium mt-1">Agent ID verify hoyni.</p>
+        </div>
+        <div><label class="text-xs font-medium">Name *</label><input type="text" name="name" required class="w-full border p-2 rounded text-sm"></div>
+        <div><label class="text-xs font-medium">Mobile *</label><input type="tel" name="mobileNo" required maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm"></div>
+        <div><label class="text-xs font-medium">Profession</label><select name="profession" class="w-full border p-2 rounded text-sm bg-white"><option value="">Select Profession</option><option>AGRICULTURE</option><option>BUSINESS</option><option>GOVT SERVICE</option><option>PRIVATE SERVICE</option><option>TEACHER</option><option>DOCTOR</option><option>SHOP OWNER</option><option>SELF EMPLOYED</option><option>HOUSEWIFE</option><option>STUDENT</option><option>RETIRED</option><option>OTHER</option></select></div>
+        <div><label class="text-xs font-medium">Approx Income</label><select name="approxIncome" class="w-full border p-2 rounded text-sm bg-white"><option value="">Select Income</option><option>BELOW 50,000</option><option>50,000 - 1,00,000</option><option>1,00,000 - 2,50,000</option><option>2,50,000 - 5,00,000</option><option>5,00,000 - 10,00,000</option><option>ABOVE 10,00,000</option></select></div>
+        <div><label class="text-xs font-medium">Age</label><input type="number" name="age" class="w-full border p-2 rounded text-sm"></div>
+        <div><label class="text-xs font-medium">Priority</label><select name="priority" class="w-full border p-2 rounded text-sm"><option>Hot</option><option>Warm</option><option>Cold</option></select></div>
+        <div><label class="text-xs font-medium">Status</label><select name="status" class="w-full border p-2 rounded text-sm"><option>New</option><option>Contacted</option><option>Interested</option><option>Follow-up</option><option>Not Interested</option><option>Converted</option></select></div>
+        <div><label class="text-xs font-medium">Next Follow-up Date</label><input type="date" name="nextFollowupDate" class="w-full border p-2 rounded text-sm"></div>
+        <div><label class="text-xs font-medium">Action</label><select name="action" class="w-full border p-2 rounded text-sm bg-white"><option value="">Select Action</option><option>CALL</option><option>VISIT</option><option>WHATSAPP</option><option>DOCUMENT COLLECT</option><option>FOLLOW-UP</option><option>MEETING FIXED</option><option>NOT INTERESTED</option><option>CONVERTED</option></select></div>
+        <div class="md:col-span-2"><label class="text-xs font-medium">Address</label><input type="text" name="address" class="w-full border p-2 rounded text-sm"></div>
+        <div><label class="text-xs font-medium">PIN</label><input type="tel" name="pin" maxlength="6" oninput="this.value=this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm"></div>
+        <div class="md:col-span-3"><label class="text-xs font-medium">Remark</label><textarea name="remark" rows="2" class="w-full border p-2 rounded text-sm"></textarea></div>
+        <div class="md:col-span-3"><button type="submit" id="publicProspectSubmitBtn" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3 rounded-lg shadow transition cursor-pointer">Submit Prospect Contact Data</button></div>
+      </form>
+    </div>
+  </section>
+
   <section id="login" class="page-section max-w-md mx-auto px-4 py-12">
     <div class="bg-white p-8 rounded-xl shadow-lg border-t-4 border-blue-600">
       <div class="text-center mb-6">
-        <h2 class="text-2xl font-bold text-slate-900">Agent Login</h2>
-        <p class="text-sm text-slate-500">Sign in to view and manage your submitted client list</p>
+        <h2 class="text-2xl font-bold text-slate-900" id="loginTitle">Agent Login</h2>
+        <p class="text-sm text-slate-500" id="loginHelpText">Agent dashboard access</p>
       </div>
       <div class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-600">Agent ID / Username</label>
+          <label class="block text-xs font-semibold uppercase text-slate-600" id="usernameLabel">Agent ID / Username</label>
           <input type="text" id="username" class="mt-1 block w-full border border-slate-300 rounded p-2 focus:ring-2 focus:ring-blue-500 outline-none">
         </div>
         <div>
           <label class="block text-xs font-semibold uppercase text-slate-600">Password</label>
           <input type="password" id="password" class="mt-1 block w-full border border-slate-300 rounded p-2 focus:ring-2 focus:ring-blue-500 outline-none">
         </div>
-        <p id="loginError" class="text-red-500 text-xs hidden font-medium">❌ Incorrect ID or Password. Data Access Denied!</p>
-        <button onclick="login()" id="loginBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded transition cursor-pointer">login</button>
+        <p id="loginError" class="text-red-500 text-xs hidden font-medium">Incorrect ID or password. Data access denied.</p>
+        <button onclick="login()" id="loginBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded transition cursor-pointer">Agent Login</button>
+        <button onclick="adminLogin()" id="adminLoginBtn" class="hidden w-full bg-slate-900 hover:bg-black text-white font-bold py-2 rounded transition cursor-pointer">Admin Login</button>
       </div>
     </div>
   </section>
 
-  <section id="adminDashboard" class="page-section max-w-7xl mx-auto px-4 py-6">
-    <div class="bg-white p-4 rounded-lg shadow-sm mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-l-4 border-blue-800">
-      <div>
-        <h2 class="text-2xl font-bold text-slate-900" id="dashWelcome">Agent Panel</h2>
-        <p class="text-xs text-slate-500" id="dashTeam">Team ID: --</p>
+  <section id="agentSignup" class="page-section max-w-3xl mx-auto px-4 py-10">
+    <div class="bg-white p-8 rounded-xl shadow-lg border-t-4 border-green-600">
+      <div class="text-center mb-6">
+        <h2 class="text-2xl font-bold text-slate-900">Agent Signup Request</h2>
+        <p class="text-sm text-slate-500">Admin approval er por login active hobe.</p>
       </div>
-      <div class="flex space-x-2">
-        <button onclick="showPage('register')" class="bg-green-600 hover:bg-green-700 text-white font-bold px-4 py-2 rounded text-sm transition shadow cursor-pointer">+ Register New Client</button>
-        <button onclick="loadAgentData()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2 rounded text-sm transition cursor-pointer">🔄 Refresh List</button>
+      <form id="agentSignupForm" onsubmit="submitAgentSignup(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-slate-700">
+        <div><label class="block text-xs font-semibold uppercase text-slate-600">Agent Name *</label><input type="text" name="agentName" required class="mt-1 block w-full border border-slate-300 rounded p-2 outline-none focus:ring-2 focus:ring-green-500"></div>
+        <div><label class="block text-xs font-semibold uppercase text-slate-600">LIC Agent ID</label><input type="text" name="agentId" class="mt-1 block w-full border border-slate-300 rounded p-2 outline-none focus:ring-2 focus:ring-green-500"></div>
+        <div><label class="block text-xs font-semibold uppercase text-slate-600">Username *</label><input type="text" name="username" required class="mt-1 block w-full border border-slate-300 rounded p-2 outline-none focus:ring-2 focus:ring-green-500"></div>
+        <div><label class="block text-xs font-semibold uppercase text-slate-600">Password *</label><input type="password" name="password" required class="mt-1 block w-full border border-slate-300 rounded p-2 outline-none focus:ring-2 focus:ring-green-500"></div>
+        <div><label class="block text-xs font-semibold uppercase text-slate-600">Mobile *</label><input type="tel" name="mobile" required maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/[^0-9]/g, '')" class="mt-1 block w-full border border-slate-300 rounded p-2 outline-none focus:ring-2 focus:ring-green-500"></div>
+        <div><label class="block text-xs font-semibold uppercase text-slate-600">Alternate Mobile</label><input type="tel" name="alternateMobile" maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/[^0-9]/g, '')" class="mt-1 block w-full border border-slate-300 rounded p-2 outline-none focus:ring-2 focus:ring-green-500"></div>
+        <div class="md:col-span-2"><label class="block text-xs font-semibold uppercase text-slate-600">Address</label><textarea name="address" rows="2" class="mt-1 block w-full border border-slate-300 rounded p-2 outline-none focus:ring-2 focus:ring-green-500"></textarea></div>
+        <div class="md:col-span-2"><label class="block text-xs font-semibold uppercase text-slate-600">Team Code</label><input type="text" name="teamCode" class="mt-1 block w-full border border-slate-300 rounded p-2 outline-none focus:ring-2 focus:ring-green-500"></div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold uppercase text-slate-600">Agent Photo</label>
+          <input type="file" accept="image/*" onchange="processImageFile(this, 'agentSignupPhotoPreview', 'agentSignupPhotoBase64')" class="mt-1 block w-full text-xs">
+          <input type="hidden" id="agentSignupPhotoBase64" name="agentPhotoBase64">
+          <div class="mt-3 flex justify-center bg-slate-50 p-2 rounded border max-h-40 overflow-hidden">
+            <img id="agentSignupPhotoPreview" src="" alt="Agent photo preview" class="max-h-32 object-contain text-xs text-slate-400">
+          </div>
+        </div>
+        <div class="md:col-span-2 pt-2"><button type="submit" id="agentSignupBtn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg shadow transition cursor-pointer">Submit Signup Request</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="adminPanel" class="page-section max-w-7xl mx-auto px-4 py-6">
+    <div class="bg-white p-4 rounded-lg shadow-sm mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-l-4 border-slate-900">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Admin Agent Management</h2>
+        <p class="text-xs text-slate-500">Agent data view, edit, pending/accept/reject korte parben.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="repairSheetHeaders()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded text-sm transition cursor-pointer">Repair Headers</button>
+        <button onclick="loadAdminAgents()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2 rounded text-sm transition cursor-pointer">Refresh Agents</button>
       </div>
     </div>
-
     <div class="bg-white rounded-lg shadow overflow-hidden">
-      <div class="p-4 bg-slate-100 border-b flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div class="font-bold text-slate-700">Your Authenticated Client Ledger Database</div>
-        <div class="w-full md:w-80">
-          <input id="clientSearchInput" type="search" oninput="renderAgentTable()" placeholder="Search by client name" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-        </div>
-      </div>
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-200">
           <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
             <tr>
-              <th class="px-4 py-3 text-left">Client Name</th>
-              <th class="px-4 py-3 text-left">Address</th>
-              <th class="px-4 py-3 text-left">Mobile</th>
-              <th class="px-4 py-3 text-center">Actions</th>
+              <th class="px-4 py-3 text-left">Agent</th>
+              <th class="px-4 py-3 text-left">Username</th>
+              <th class="px-4 py-3 text-left">Mobile / Address</th>
+              <th class="px-4 py-3 text-left">Status</th>
+              <th class="px-4 py-3 text-center">Action</th>
             </tr>
           </thead>
-          <tbody id="dataTableBody" class="divide-y divide-slate-200 text-sm">
-            <tr>
-              <td colspan="4" class="text-center py-6 text-slate-400">No data loaded.</td>
-            </tr>
+          <tbody id="adminAgentsTableBody" class="divide-y divide-slate-200 text-sm">
+            <tr><td colspan="5" class="text-center py-6 text-slate-400">Admin login kore data load korun.</td></tr>
           </tbody>
         </table>
       </div>
     </div>
   </section>
+  <section id="adminDashboard" class="page-section max-w-7xl mx-auto px-4 py-6">
+    <div class="bg-white p-4 rounded-lg shadow-sm mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-l-4 border-blue-800">
+      <div class="flex items-center gap-4">
+        <div class="w-16 h-16 rounded-full border-2 border-blue-100 bg-blue-50 overflow-hidden flex items-center justify-center shadow-sm shrink-0">
+          <img id="dashAgentPhoto" src="" alt="Agent photo" class="hidden w-full h-full object-cover">
+          <span id="dashAgentInitials" class="text-blue-900 font-black text-lg">AG</span>
+        </div>
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900" id="dashWelcome">Agent Dashboard</h2>
+          <p class="text-xs text-slate-500" id="dashTeam">Team ID: --</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="showAgentPanel('prospect')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 rounded text-sm transition shadow cursor-pointer">Client Contact Data</button>
+        <button onclick="showAgentPanel('fullClient')" class="bg-green-600 hover:bg-green-700 text-white font-bold px-4 py-2 rounded text-sm transition shadow cursor-pointer">Client Full Data</button>
+        <button onclick="refreshActiveAgentPanel()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2 rounded text-sm transition cursor-pointer">Refresh</button>
+      </div>
+    </div>
+
+    <div id="prospectClientPanel" class="space-y-6">
+      <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="p-4 bg-slate-100 border-b flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="font-bold text-slate-700">Your Client Contact Data</div>
+          <div class="w-full md:w-80"><input id="prospectSearchInput" type="search" oninput="renderProspectTable()" placeholder="Search prospect" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-amber-500"></div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-500"><tr><th class="px-4 py-3 text-left">Name</th><th class="px-4 py-3 text-left">Mobile</th><th class="px-4 py-3 text-left">Profession</th><th class="px-4 py-3 text-left">Status</th><th class="px-4 py-3 text-left">Next Action</th><th class="px-4 py-3 text-center">Manage</th></tr></thead>
+            <tbody id="prospectTableBody" class="divide-y divide-slate-200 text-sm"><tr><td colspan="6" class="text-center py-6 text-slate-400">No prospect data loaded.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="fullClientPanel" class="space-y-6 hidden">
+      <div class="flex justify-end"><button onclick="showPage('register')" class="bg-green-600 hover:bg-green-700 text-white font-bold px-4 py-2 rounded text-sm transition shadow cursor-pointer">Add New Full Client</button></div>
+      <div class="bg-white rounded-lg shadow overflow-hidden">
+        <div class="p-4 bg-slate-100 border-b flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="font-bold text-slate-700">Your Authenticated Client Ledger Database</div>
+          <div class="w-full md:w-80">
+            <input id="clientSearchInput" type="search" oninput="renderAgentTable()" placeholder="Search by client name" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase text-slate-500">
+              <tr>
+                <th class="px-4 py-3 text-left">Client Name</th>
+                <th class="px-4 py-3 text-left">Address</th>
+                <th class="px-4 py-3 text-left">Mobile</th>
+                <th class="px-4 py-3 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dataTableBody" class="divide-y divide-slate-200 text-sm">
+              <tr>
+                <td colspan="4" class="text-center py-6 text-slate-400">No data loaded.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="prospectModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col">
+      <div class="p-4 bg-amber-600 text-white flex justify-between items-center rounded-t-xl">
+        <div>
+          <h3 id="prospectModalTitle" class="text-lg font-bold">Client Contact Details</h3>
+          <p id="prospectModalSubtitle" class="text-xs text-amber-100 mt-0.5">Prospect contact data</p>
+        </div>
+        <button onclick="closeProspectModal()" class="text-white hover:text-red-100 text-2xl font-bold px-2 cursor-pointer">&times;</button>
+      </div>
+      <div class="p-6 overflow-y-auto flex-grow">
+        <div id="prospectModalView" class="text-slate-800"></div>
+        <form id="prospectModalForm" onsubmit="submitProspectModalEdit(event)" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4 text-slate-700">
+          <input type="hidden" name="rowNum" id="prospectModalRowNum">
+          <input type="hidden" name="authAgentId" id="prospectModalAuthAgentId">
+          <div><label class="text-xs font-medium">Name *</label><input type="text" name="name" required class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Mobile *</label><input type="tel" name="mobileNo" required maxlength="10" pattern="[0-9]{10}" oninput="this.value=this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Profession</label><select name="profession" class="w-full border p-2 rounded text-sm bg-white"><option value="">Select Profession</option><option>AGRICULTURE</option><option>BUSINESS</option><option>GOVT SERVICE</option><option>PRIVATE SERVICE</option><option>TEACHER</option><option>DOCTOR</option><option>SHOP OWNER</option><option>SELF EMPLOYED</option><option>HOUSEWIFE</option><option>STUDENT</option><option>RETIRED</option><option>OTHER</option></select></div>
+          <div><label class="text-xs font-medium">Approx Income</label><select name="approxIncome" class="w-full border p-2 rounded text-sm bg-white"><option value="">Select Income</option><option>BELOW 50,000</option><option>50,000 - 1,00,000</option><option>1,00,000 - 2,50,000</option><option>2,50,000 - 5,00,000</option><option>5,00,000 - 10,00,000</option><option>ABOVE 10,00,000</option></select></div>
+          <div><label class="text-xs font-medium">Age</label><input type="number" name="age" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Priority</label><select name="priority" class="w-full border p-2 rounded text-sm bg-white"><option>Hot</option><option>Warm</option><option>Cold</option></select></div>
+          <div><label class="text-xs font-medium">Status</label><select name="status" class="w-full border p-2 rounded text-sm bg-white"><option>New</option><option>Contacted</option><option>Interested</option><option>Follow-up</option><option>Not Interested</option><option>Converted</option></select></div>
+          <div><label class="text-xs font-medium">Next Follow-up Date</label><input type="date" name="nextFollowupDate" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">Action</label><select name="action" class="w-full border p-2 rounded text-sm bg-white"><option value="">Select Action</option><option>CALL</option><option>VISIT</option><option>WHATSAPP</option><option>DOCUMENT COLLECT</option><option>FOLLOW-UP</option><option>MEETING FIXED</option><option>NOT INTERESTED</option><option>CONVERTED</option></select></div>
+          <div class="md:col-span-2"><label class="text-xs font-medium">Address</label><input type="text" name="address" class="w-full border p-2 rounded text-sm"></div>
+          <div><label class="text-xs font-medium">PIN</label><input type="tel" name="pin" maxlength="6" oninput="this.value=this.value.replace(/[^0-9]/g, '')" class="w-full border p-2 rounded text-sm"></div>
+          <div class="md:col-span-3"><label class="text-xs font-medium">Remark</label><textarea name="remark" rows="2" class="w-full border p-2 rounded text-sm"></textarea></div>
+        </form>
+      </div>
+      <div class="p-4 bg-slate-100 rounded-b-xl flex flex-wrap justify-end gap-2">
+        <button id="prospectModalEditBtn" onclick="enableProspectModalEdit()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 text-xs rounded transition cursor-pointer">Edit</button>
+        <button onclick="closeProspectModal()" class="bg-slate-500 hover:bg-slate-600 text-white font-bold px-4 py-2 text-xs rounded transition cursor-pointer">Close</button>
+        <button id="prospectModalSaveBtn" type="submit" form="prospectModalForm" class="hidden bg-green-600 hover:bg-green-700 text-white font-bold px-5 py-2 text-xs rounded transition cursor-pointer">Save Contact</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="agentViewModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col">
+      <div class="p-4 bg-slate-900 text-white flex justify-between items-center rounded-t-xl">
+        <div>
+          <h3 id="agentViewTitle" class="text-lg font-bold">Agent Details</h3>
+          <p id="agentViewSubtitle" class="text-xs text-slate-300 mt-0.5">Admin view</p>
+        </div>
+        <button onclick="closeAgentViewModal()" class="text-white hover:text-red-200 text-2xl font-bold px-2 cursor-pointer">&times;</button>
+      </div>
+      <div id="agentViewContent" class="p-6 overflow-y-auto"></div>
+      <div class="p-4 bg-slate-100 rounded-b-xl flex flex-wrap justify-end gap-2">
+        <button id="agentViewEditBtn" onclick="" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 text-xs rounded transition cursor-pointer">Edit</button>
+        <button onclick="closeAgentViewModal()" class="bg-slate-500 hover:bg-slate-600 text-white font-bold px-4 py-2 text-xs rounded transition cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="agentEditModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col">
+      <div class="p-4 bg-amber-600 text-white flex justify-between items-center rounded-t-xl">
+        <div>
+          <h3 class="text-lg font-bold">Edit Agent Details</h3>
+          <p id="agentEditSubtitle" class="text-xs text-amber-100 mt-0.5">Update agent profile and status</p>
+        </div>
+        <button onclick="closeAgentEditModal()" class="text-white hover:text-red-100 text-2xl font-bold px-2 cursor-pointer">&times;</button>
+      </div>
+      <form id="agentEditForm" onsubmit="submitAgentEditForm(event)" class="p-6 overflow-y-auto text-slate-700">
+        <input type="hidden" name="rowNum" id="agentEditRowNum">
+        <input type="hidden" name="agentPhotoBase64" id="agentEditPhotoBase64">
+        <div class="grid grid-cols-1 lg:grid-cols-[180px_1fr] gap-6">
+          <div class="space-y-3">
+            <div class="aspect-[3/4] bg-slate-100 border border-slate-200 rounded-lg flex items-center justify-center overflow-hidden">
+              <img id="agentEditPhotoPreview" src="" alt="Agent photo preview" class="hidden w-full h-full object-cover">
+              <div id="agentEditPhotoPlaceholder" class="text-center text-xs font-bold text-slate-400 px-4">No Photo Uploaded</div>
+            </div>
+            <input type="file" accept="image/*" onchange="processImageFile(this, 'agentEditPhotoPreview', 'agentEditPhotoBase64'); document.getElementById('agentEditPhotoPreview').classList.remove('hidden'); document.getElementById('agentEditPhotoPlaceholder').classList.add('hidden');" class="w-full text-xs">
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="block text-xs font-semibold uppercase text-slate-600">Agent Name</label><input type="text" name="agentName" class="mt-1 w-full border border-slate-300 rounded p-2 text-sm"></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-600">LIC Agent ID</label><input type="text" name="agentId" class="mt-1 w-full border border-slate-300 rounded p-2 text-sm"></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-600">Username</label><input type="text" name="username" class="mt-1 w-full border border-slate-300 rounded p-2 text-sm"></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-600">Password</label><input type="text" name="password" class="mt-1 w-full border border-slate-300 rounded p-2 text-sm"></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-600">Mobile</label><input type="tel" name="mobile" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g, '')" class="mt-1 w-full border border-slate-300 rounded p-2 text-sm"></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-600">Alternate Mobile</label><input type="tel" name="alternateMobile" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g, '')" class="mt-1 w-full border border-slate-300 rounded p-2 text-sm"></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-600">Team Code</label><input type="text" name="teamCode" class="mt-1 w-full border border-slate-300 rounded p-2 text-sm"></div>
+            <div><label class="block text-xs font-semibold uppercase text-slate-600">Status</label><select name="status" class="mt-1 w-full border border-slate-300 rounded p-2 text-sm bg-white"><option>Pending</option><option>Approved</option><option>Rejected</option><option>Blocked</option></select></div>
+            <div class="md:col-span-2"><label class="block text-xs font-semibold uppercase text-slate-600">Address</label><textarea name="address" rows="2" class="mt-1 w-full border border-slate-300 rounded p-2 text-sm"></textarea></div>
+            <div class="md:col-span-2"><label class="block text-xs font-semibold uppercase text-slate-600">Admin Remark</label><textarea name="adminRemark" rows="2" class="mt-1 w-full border border-slate-300 rounded p-2 text-sm"></textarea></div>
+          </div>
+        </div>
+      </form>
+      <div class="p-4 bg-slate-100 rounded-b-xl flex flex-wrap justify-end gap-2">
+        <button onclick="closeAgentEditModal()" class="bg-slate-500 hover:bg-slate-600 text-white font-bold px-4 py-2 text-xs rounded transition cursor-pointer">Cancel</button>
+        <button type="submit" form="agentEditForm" id="agentEditSaveBtn" class="bg-green-600 hover:bg-green-700 text-white font-bold px-5 py-2 text-xs rounded transition cursor-pointer">Save Agent</button>
+      </div>
+    </div>
+  </div>
 
   <div id="formModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col">
@@ -570,7 +801,7 @@
       <div class="p-4 bg-slate-100 rounded-b-xl flex flex-wrap justify-between gap-2">
         <div class="flex space-x-2">
           <button id="modalEditBtn" onclick="enableModalEdit()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 py-2 text-xs rounded transition cursor-pointer">Edit</button>
-          <button id="modalPrintBtn" onclick="printSingleRecord()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 text-xs rounded transition cursor-pointer">🖨️ Print</button>
+          <button id="modalPrintBtn" onclick="printSingleRecord()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 text-xs rounded transition cursor-pointer">Print</button>
           <button id="modalShareBtn" onclick="shareViaWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 text-xs rounded transition cursor-pointer">WhatsApp</button>
         </div>
         <div class="flex space-x-2">
@@ -583,887 +814,6 @@
 
   <div id="printArea" class="hidden bg-white text-black max-w-4xl mx-auto"></div>
 
-  <script>
-
-        // ফর্মের নির্দিষ্ট ফিল্ডে টাইপ করার সাথে সাথে বড় হাতের অক্ষরে কনভার্ট করার লজিক
-    document.addEventListener("input", function (e) {
-      if (e.target.tagName === "INPUT" && (e.target.type === "text" || e.target.type === "email") || e.target.tagName === "TEXTAREA") {
-        // এজেন্ট আইডি এবং পাসওয়ার্ড ফিল্ড বাদে বাকি সব ক্যাপিটাল লেটার হবে
-        if (e.target.id !== "username" && e.target.id !== "password" && e.target.id !== "authAgentId") {
-          e.target.value = e.target.value.toUpperCase();
-        }
-      }
-    });
-
-    let globalAgentId = "";
-    let cachedAgentRecords = [];
-    let isAgentVerified = false;
-    let currentModalIndex = -1;
-    let APPS_SCRIPT_WEB_APP_URL = localStorage.getItem("LIC_APPS_SCRIPT_WEB_APP_URL") || "https://script.google.com/macros/s/AKfycbycL7em0vtxOExSzGfrqVUnE52-RkFFa5DTRmk5WGqLGn9ovdR-RRBo3nElnwUL-qyT/exec";
-
-    function isGoogleScriptRuntime() {
-      return typeof google !== "undefined" && google.script && google.script.run;
-    }
-
-    function callServer(functionName, ...args) {
-      if (isGoogleScriptRuntime()) {
-        return new Promise((resolve, reject) => {
-          google.script.run
-            .withSuccessHandler(resolve)
-            .withFailureHandler(reject)[functionName](...args);
-        });
-      }
-
-      if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.includes("PASTE_YOUR")) {
-        APPS_SCRIPT_WEB_APP_URL = prompt("Paste your deployed Apps Script Web App URL:");
-        if (APPS_SCRIPT_WEB_APP_URL) {
-          APPS_SCRIPT_WEB_APP_URL = APPS_SCRIPT_WEB_APP_URL.trim();
-          localStorage.setItem("LIC_APPS_SCRIPT_WEB_APP_URL", APPS_SCRIPT_WEB_APP_URL);
-        }
-      }
-
-      if (!APPS_SCRIPT_WEB_APP_URL) {
-        return Promise.reject(new Error("Apps Script Web App URL is required to send data from a local browser."));
-      }
-
-      return fetch(APPS_SCRIPT_WEB_APP_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: functionName, args })
-      })
-      .then(response => {
-        if (!response.ok) throw new Error("Server request failed: " + response.status);
-        return response.text();
-      })
-      .then(text => {
-        const data = JSON.parse(text);
-        if (data && data.success === false && data.error) throw new Error(data.error);
-        return data && Object.prototype.hasOwnProperty.call(data, "result") ? data.result : data;
-      });
-    }
-
-    function showPage(pageId) {
-      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
-      const activeSec = document.getElementById(pageId);
-      if(activeSec) activeSec.classList.add('active');
-      window.scrollTo(0,0);
-    }
-
-    // 📱 মোবাইল মেনু ওপেন এবং ক্লোজ করার লজিক (Escapes fixed)
-    function toggleMobileMenu() {
-      const dropdown = document.getElementById("mobileMenuDropdown");
-      const icon = document.getElementById("menuIcon");
-      
-      if (dropdown.classList.contains("hidden")) {
-        dropdown.classList.remove("hidden");
-        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />';
-      } else {
-        closeMobileMenu();
-      }
-    }
-
-    function closeMobileMenu() {
-      const dropdown = document.getElementById("mobileMenuDropdown");
-      const icon = document.getElementById("menuIcon");
-      if(dropdown && icon) {
-        dropdown.classList.add("hidden");
-        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16" />';
-      }
-    }
-
-    function escapeHtml(value) {
-      return String(value == null ? "" : value)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
-
-    function normalizeDateInput(value) {
-      if (!value) return "";
-      const text = String(value).trim();
-      const isoMatch = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
-
-      const indianMatch = text.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
-      if (indianMatch) {
-        const dd = indianMatch[1].padStart(2, "0");
-        const mm = indianMatch[2].padStart(2, "0");
-        return `${indianMatch[3]}-${mm}-${dd}`;
-      }
-
-      const parsed = new Date(text);
-      if (Number.isNaN(parsed.getTime())) return "";
-      const yyyy = parsed.getFullYear();
-      const mm = String(parsed.getMonth() + 1).padStart(2, "0");
-      const dd = String(parsed.getDate()).padStart(2, "0");
-      return `${yyyy}-${mm}-${dd}`;
-    }
-
-    function formatDateDisplay(value) {
-      const normalized = normalizeDateInput(value);
-      if (!normalized) return "---";
-      const parts = normalized.split("-");
-      return `${parts[2]}-${parts[1]}-${parts[0]}`;
-    }
-
-    function cleanValue(value) {
-      return value == null || value === "" ? "---" : value;
-    }
-
-    function formatAddress(row) {
-      return [row.village, row.po, row.ps, row.district, row.pin]
-        .filter(Boolean)
-        .join(", ") || "---";
-    }
-
-    // 🔍 শুধুমাত্র এজেন্ট আইডি ভেরিফাই করার ফাংশন
-    function verifyAgentId() {
-      const agentId = document.getElementById("authAgentId").value.trim();
-      const verifyBtn = document.getElementById("verifyIdBtn");
-      const nameSpan = document.getElementById("verifiedAgentName");
-      const errPara = document.getElementById("verifyError");
-
-      if (!agentId) { alert("Please enter an Agent ID first."); return; }
-
-      verifyBtn.innerText = "Checking...";
-      verifyBtn.disabled = true;
-      errPara.classList.add("hidden");
-      nameSpan.classList.add("hidden");
-
-      callServer("verifyAgentIdOnly", agentId).then(function(response) {
-        verifyBtn.disabled = false;
-        verifyBtn.innerText = "Verify Agent";
-
-        if (response.success) {
-          isAgentVerified = true;
-          document.getElementById("authAgentId").value = response.username || agentId;
-          nameSpan.innerText = "👤 Verified Agent: " + response.agentName;
-          nameSpan.classList.remove("hidden");
-        } else {
-          isAgentVerified = false;
-          errPara.classList.remove("hidden");
-        }
-      }).catch(function(error) {
-        verifyBtn.disabled = false;
-        verifyBtn.innerText = "Verify Agent";
-        isAgentVerified = false;
-        errPara.classList.remove("hidden");
-        alert(error.message || "Unable to verify agent.");
-      });
-    }
-
-    // 📷 ছবি রিসাইজ ও ১ মেগাবাইটের নিচে কম্প্রেস করার লজিক
-    function processImageFile(input, previewId, hiddenInputId) {
-      const file = input.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement('canvas');
-          let width = img.width;
-          let height = img.height;
-
-          const MAX_WIDTH = 800;
-          const MAX_HEIGHT = 800;
-          if (width > height) {
-            if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
-          } else {
-            if (height > MAX_HEIGHT) { width *= MAX_HEIGHT / height; height = MAX_HEIGHT; }
-          }
-
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
-          
-          document.getElementById(previewId).src = dataUrl;
-          document.getElementById(hiddenInputId).value = dataUrl;
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    // কাস্টমার রেজিস্ট্রেশন সাবমিশন লজিক
-    function handleClientRegister(e) {
-      e.preventDefault();
-      
-      if(!isAgentVerified) {
-        alert("❌ Please verify your Agent ID before submitting the form!");
-        return;
-      }
-
-      const btn = document.getElementById("regFormBtn");
-      btn.innerText = "Validating & Uploading Secure Sync...";
-      btn.disabled = true;
-
-      const form = document.getElementById("clientRegisterForm");
-      const formData = {};
-      new FormData(form).forEach((value, key) => formData[key] = value);
-
-      callServer("registerClientData", formData).then(function(status) {
-        btn.innerText = "Submit Client Register";
-        btn.disabled = false;
-        
-        if(status === "Success") {
-          alert("সফলভাবে জমা হয়েছে।");
-          form.reset();
-          document.getElementById('photoPreview').src = "";
-          document.getElementById('signPreview').src = "";
-          document.getElementById('verifiedAgentName').classList.add("hidden");
-          isAgentVerified = false;
-          showPage('home');
-        } else if(status === "Auth_Failed" || status === "Agent_Not_Found") {
-          alert("❌ Error: Invalid Agent Username or Unauthorized access.");
-        } else {
-          alert("System Error: " + status);
-        }
-      }).catch(function(error) {
-        btn.innerText = "Submit Client Register";
-        btn.disabled = false;
-        alert(error.message || "System Error while submitting data.");
-      });
-    }
-
-    // ড্যাশবোর্ড এডমিন লগইন
-    function login() {
-      const user = document.getElementById("username").value;
-      const pass = document.getElementById("password").value;
-      const btn = document.getElementById("loginBtn");
-      
-      if(!user || !pass) { alert("Input parameters required."); return; }
-      btn.innerText = "Connecting...";
-      btn.disabled = true;
-
-      callServer("verifyAgent", user, pass).then(function(response) {
-        btn.innerText = "Verify & Open Admin Panel";
-        btn.disabled = false;
-        
-        if(response.success) {
-          globalAgentId = response.username || user.trim();
-          document.getElementById("publicNav").classList.add("hidden");
-          
-          const agentNav = document.getElementById("agentNavInfo");
-          agentNav.classList.remove("agent-nav-hidden");
-          
-          document.getElementById("navAgentName").innerText = "👤 " + response.agentName;
-          document.getElementById("dashWelcome").innerText = "Welcome, " + response.agentName;
-          document.getElementById("dashTeam").innerText = "Team ID: " + response.teamCode;
-          
-          document.getElementById("mobilePublicGroup").classList.add("hidden");
-          document.getElementById("mobileAgentGroup").classList.remove("hidden");
-          document.getElementById("mobileNavAgentName").innerText = "👤 " + response.agentName;
-          
-          showPage('adminDashboard');
-          loadAgentData();
-        } else {
-          document.getElementById("loginError").classList.remove("hidden");
-        }
-      }).catch(function(error) {
-        btn.innerText = "Verify & Open Admin Panel";
-        btn.disabled = false;
-        document.getElementById("loginError").classList.remove("hidden");
-        alert(error.message || "Unable to login.");
-      });
-    }
-
-    // ডেটা লোড করা
-    function loadAgentData() {
-      const tbody = document.getElementById("dataTableBody");
-      tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-blue-600 font-medium">Fetching secure ledgers...</td></tr>';
-
-      return callServer("getAgentData", globalAgentId).then(function(rows) {
-        cachedAgentRecords = rows || [];
-        const searchInput = document.getElementById("clientSearchInput");
-        if (searchInput) searchInput.value = "";
-        renderAgentTable();
-      }).catch(function(error) {
-        cachedAgentRecords = [];
-        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-red-500 font-medium">Unable to load data.</td></tr>';
-        alert(error.message || "Unable to load agent data.");
-      });
-    }
-
-    function renderAgentTable() {
-      const tbody = document.getElementById("dataTableBody");
-      const searchInput = document.getElementById("clientSearchInput");
-      const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
-
-      if(cachedAgentRecords.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-slate-400">No client data linked to your Agent ID.</td></tr>';
-        return;
-      }
-
-      const filteredRecords = cachedAgentRecords
-        .map((row, index) => ({ row, index }))
-        .filter(item => String(item.row.name || "").toLowerCase().includes(query));
-
-      if(filteredRecords.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-6 text-slate-400">No client found for this name.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = "";
-      filteredRecords.forEach(({ row, index }) => {
-        tbody.innerHTML += `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="px-4 py-3 border-b font-bold text-slate-900">${escapeHtml(cleanValue(row.name))}</td>
-            <td class="px-4 py-3 border-b text-xs text-slate-600">${escapeHtml(formatAddress(row))}</td>
-            <td class="px-4 py-3 border-b">${escapeHtml(cleanValue(row.mobileNo))}</td>
-            <td class="px-4 py-3 border-b text-center">
-              <button onclick="viewRecord(${index})" class="bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold px-3 py-1.5 text-xs rounded cursor-pointer">View</button>
-            </td>
-          </tr>`;
-      });
-    }
-
-    const FIELD_LABELS = {
-      timestamp: "Entry Date", authAgentId: "Agent ID", name: "Client Name", mobileNo: "Mobile Number",
-      aadharNo: "Aadhaar No", panNo: "PAN No", dob: "Date of Birth", age: "Age", docDate: "DOC Date",
-      gender: "Gender", maritalStatus: "Marital Status", height: "Height", weight: "Weight",
-      village: "Village/Street", po: "Post Office", pin: "PIN Code", ps: "Police Station", district: "District",
-      fatherName: "Father Name", fatherAge: "Father Age", motherName: "Mother Name", motherAge: "Mother Age",
-      spouseName: "Spouse Name", spouseAge: "Spouse Age", nomineeName: "Nominee Name", nomineeAge: "Nominee Age",
-      acHolderName: "Account Holder Name", bankName: "Bank Name", ifscCode: "IFSC Code", acNo: "Account No",
-      acDebitDate: "Debit Date", tablePlanNo: "Plan/Table No", sumAssured: "Sum Assured", premiumPayingTerm: "PPT",
-      mode: "Mode", termRider: "Term Rider", firstYearPremium: "First Year Premium",
-      educationalQualification: "Educational Qualification", sourceOfIncome: "Source of Income", annualIncome: "Annual Income",
-      relation: "Relation", brotherDetails: "Brother Details", sisterDetails: "Sister Details", childrenDetails: "Children Details",
-      rowNum: "Sheet Row"
-    };
-
-    const HIDDEN_VIEW_KEYS = new Set(["clientPhoto", "clientSign", "clientPhotoBase64", "clientSignBase64"]);
-    const DATE_KEYS = new Set(["dob", "docDate", "timestamp"]);
-
-    function viewRecord(index) {
-      currentModalIndex = index;
-      populateModalForm(index);
-      renderModalView(cachedAgentRecords[index]);
-      document.getElementById("modalTitle").innerText = cachedAgentRecords[index].name || "Client Details";
-      document.getElementById("modalViewContent").classList.remove("hidden");
-      document.getElementById("licModalForm").classList.add("hidden");
-      document.getElementById("modalEditBtn").classList.remove("hidden");
-      document.getElementById("modalSaveBtn").classList.add("hidden");
-      document.getElementById("formModal").classList.remove("hidden");
-    }
-
-    function enableModalEdit() {
-      document.getElementById("modalTitle").innerText = "Edit Client Details";
-      document.getElementById("modalViewContent").classList.add("hidden");
-      document.getElementById("licModalForm").classList.remove("hidden");
-      document.getElementById("modalEditBtn").classList.add("hidden");
-      document.getElementById("modalSaveBtn").classList.remove("hidden");
-      setModalInputsDisabled(false);
-    }
-
-    function populateModalForm(index) {
-      const record = cachedAgentRecords[index] || {};
-      const form = document.getElementById("licModalForm");
-      form.reset();
-      document.getElementById("rowNumField").value = record.rowNum || "";
-
-      Object.keys(record).forEach(key => {
-        if(form.elements[key]) {
-          if(key === 'dob' || key === 'docDate') {
-            form.elements[key].value = normalizeDateInput(record[key]);
-          } else {
-            form.elements[key].value = record[key] || "";
-          }
-        }
-      });
-      renderExtraEditFields(record);
-
-      if (form.elements["dob"]) {
-        form.elements["dob"].readOnly = true;
-        form.elements["dob"].disabled = true;
-        form.elements["dob"].classList.add("bg-slate-100", "text-slate-600", "cursor-not-allowed");
-      }
-
-      document.getElementById("modalPhotoView").src = getRecordPhoto(record);
-      document.getElementById("modalSignView").src = getRecordSign(record);
-    }
-
-    function renderModalView(record) {
-      record = record || {};
-      const photo = getRecordPhoto(record);
-      const sign = getRecordSign(record);
-      const content = document.getElementById("modalViewContent");
-      const detailsHtml = buildAllDetailsHtml(record, "modal");
-
-      content.innerHTML = `
-        <div class="space-y-5 text-slate-800">
-          <div class="flex flex-col md:flex-row justify-between gap-5 border-b pb-5">
-            <div class="flex-1">
-              <p class="text-[11px] font-black uppercase tracking-widest text-blue-700">Client Profile</p>
-              <h2 class="text-2xl font-black text-slate-950 mt-1">${escapeHtml(cleanValue(record.name))}</h2>
-              <p class="text-sm text-slate-600 mt-2">${escapeHtml(formatAddress(record))}</p>
-              <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                ${summaryBadge("Mobile", record.mobileNo)}
-                ${summaryBadge("DOB", formatDateDisplay(record.dob))}
-                ${summaryBadge("Plan", record.tablePlanNo)}
-              </div>
-            </div>
-            <div class="w-36 h-44 border border-slate-300 rounded bg-slate-50 flex items-center justify-center overflow-hidden text-[11px] font-bold text-slate-400 shrink-0">
-              ${photo ? `<img src="${escapeHtml(photo)}" class="w-full h-full object-contain" alt="Client Photo">` : "NO PHOTO"}
-            </div>
-          </div>
-
-          ${detailsHtml}
-
-          <div class="pt-4 border-t">
-            <p class="text-xs font-black uppercase tracking-widest text-slate-500 mb-2">Signature</p>
-            <div class="h-24 border-b border-slate-500 bg-slate-50 flex items-end justify-center p-2">
-              ${sign ? `<img src="${escapeHtml(sign)}" class="max-h-20 object-contain" alt="Client Signature">` : `<span class="text-xs font-bold text-slate-400">NO SIGNATURE</span>`}
-            </div>
-          </div>
-        </div>`;
-    }
-
-    function summaryBadge(label, value) {
-      return `<div class="bg-slate-100 rounded p-3"><span class="block text-[10px] font-bold uppercase text-slate-500">${escapeHtml(label)}</span><span class="font-black text-slate-900">${escapeHtml(cleanValue(value))}</span></div>`;
-    }
-
-    function buildAllDetailsHtml(record, mode) {
-      const sections = getDetailSections(record);
-      return sections.map(section => {
-        const rows = section.keys
-          .filter(key => shouldShowKey(record, key))
-          .map(key => detailRow(getFieldLabel(key), formatFieldValue(key, record[key]), mode))
-          .join("");
-        if (!rows) return "";
-        const gridClass = mode === "print" ? "grid grid-cols-2 gap-x-4" : "grid grid-cols-1 md:grid-cols-2 gap-x-6";
-        const sectionClass = mode === "print"
-          ? "border border-slate-200 rounded-md overflow-hidden pdf-keep-together"
-          : "border border-slate-200 rounded-md overflow-hidden";
-        const sectionStyle = mode === "print" ? 'style="break-inside: avoid; page-break-inside: avoid;"' : "";
-        const headingClass = mode === "print"
-          ? "pdf-section-heading bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest px-2 py-1.5"
-          : "bg-slate-900 text-white text-xs font-black uppercase tracking-widest px-3 py-2";
-        const bodyClass = mode === "print" ? `pdf-section-body ${gridClass} text-[10px] p-2` : `${gridClass} text-xs p-3`;
-        return `
-          <section class="${sectionClass}" ${sectionStyle}>
-            <h3 class="${headingClass}">${escapeHtml(section.title)}</h3>
-            <div class="${bodyClass}">${rows}</div>
-          </section>`;
-      }).join("");
-    }
-
-    function getDetailSections(record) {
-      const known = {
-        "Basic Details": ["timestamp", "authAgentId", "name", "mobileNo", "aadharNo", "panNo", "dob", "age", "gender", "maritalStatus", "height", "weight"],
-        "Address Details": ["village", "po", "pin", "ps", "district"],
-        "Family / Nominee Details": ["fatherName", "fatherAge", "motherName", "motherAge", "spouseName", "spouseAge", "nomineeName", "nomineeAge", "relation", "brotherDetails", "sisterDetails", "childrenDetails"],
-        "Bank Details": ["acHolderName", "bankName", "ifscCode", "acNo", "acDebitDate"],
-        "Policy Details": ["docDate", "tablePlanNo", "sumAssured", "premiumPayingTerm", "mode", "termRider", "firstYearPremium"],
-        "Income / Education Details": ["educationalQualification", "sourceOfIncome", "annualIncome"]
-      };
-
-      const used = new Set(Object.values(known).flat());
-      const extraKeys = Object.keys(record).filter(key => !used.has(key) && !HIDDEN_VIEW_KEYS.has(key) && key !== "rowNum");
-      const sections = Object.keys(known).map(title => ({ title, keys: known[title] }));
-      if (extraKeys.length) sections.push({ title: "Other Sheet Data", keys: extraKeys });
-      return sections;
-    }
-
-    function shouldShowKey(record, key) {
-      return !HIDDEN_VIEW_KEYS.has(key) && Object.prototype.hasOwnProperty.call(record, key);
-    }
-
-    function getFieldLabel(key) {
-      if (FIELD_LABELS[key]) return FIELD_LABELS[key];
-      return key.replace(/([A-Z])/g, " $1").replace(/^./, letter => letter.toUpperCase());
-    }
-
-    function formatFieldValue(key, value) {
-      if (DATE_KEYS.has(key)) return formatDateDisplay(value);
-      return cleanValue(value);
-    }
-
-    function getRecordPhoto(record) {
-      return record.clientPhoto || record.clientPhotoBase64 || "";
-    }
-
-    function getRecordSign(record) {
-      return record.clientSign || record.clientSignBase64 || "";
-    }
-
-    function renderExtraEditFields(record) {
-      const container = document.getElementById("extraEditFields");
-      const form = document.getElementById("licModalForm");
-      if (!container || !form) return;
-
-      const extraKeys = Object.keys(record || {}).filter(key => {
-        return !form.elements[key] &&
-          key !== "rowNum" &&
-          !HIDDEN_VIEW_KEYS.has(key);
-      });
-
-      if (!extraKeys.length) {
-        container.innerHTML = "";
-        return;
-      }
-
-      const sectionOrder = getDetailSections(record)
-        .map(section => ({
-          title: section.title,
-          keys: section.keys.filter(key => extraKeys.includes(key))
-        }))
-        .filter(section => section.keys.length);
-
-      container.innerHTML = sectionOrder.map(section => `
-        <section class="border border-slate-200 rounded-lg p-4">
-          <h4 class="text-xs font-black uppercase tracking-widest text-blue-700 mb-3">${escapeHtml(section.title)}</h4>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            ${section.keys.map(key => renderEditInput(key, record[key])).join("")}
-          </div>
-        </section>
-      `).join("");
-    }
-
-    function renderEditInput(key, rawValue) {
-      const value = DATE_KEYS.has(key) ? normalizeDateInput(rawValue) : cleanValue(rawValue);
-      const normalizedValue = value === "---" ? "" : value;
-      const type = DATE_KEYS.has(key) ? "date" : "text";
-      return `
-        <div>
-          <label class="text-xs font-medium">${escapeHtml(getFieldLabel(key))}</label>
-          <input type="${type}" name="${escapeHtml(key)}" value="${escapeHtml(normalizedValue)}" class="w-full border p-2 rounded text-sm">
-        </div>`;
-    }
-
-    function setModalInputsDisabled(status) {
-      const form = document.getElementById("licModalForm");
-      for (let i = 0; i < form.elements.length; i++) {
-        const element = form.elements[i];
-        if(element.id === "rowNumField") continue;
-        element.disabled = status;
-      }
-      if (form.elements["dob"]) {
-        form.elements["dob"].disabled = true;
-        form.elements["dob"].readOnly = true;
-      }
-    }
-
-    function submitModalEditForm() {
-      const form = document.getElementById("licModalForm");
-      if(!form.checkValidity()) { form.reportValidity(); return; }
-
-      const btn = document.getElementById("modalSaveBtn");
-      btn.innerText = "Updating...";
-      btn.disabled = true;
-
-      const formData = {};
-      Array.from(form.elements).forEach(element => {
-        if (!element.name || element.name === "rowNum" || element.name === "dob") return;
-        if ((element.type === "checkbox" || element.type === "radio") && !element.checked) return;
-        formData[element.name] = element.value;
-      });
-      const rowNum = document.getElementById("rowNumField").value;
-
-      callServer("updateFormData", rowNum, formData).then(function(status) {
-        btn.innerText = "Save Changes"; btn.disabled = false;
-        if(status === "Success") {
-          alert("Client sheet updated successfully!");
-          return loadAgentData();
-        }
-        alert("Error updating: " + status);
-      }).then(function() {
-        if (currentModalIndex >= 0 && cachedAgentRecords[currentModalIndex]) {
-          populateModalForm(currentModalIndex);
-          renderModalView(cachedAgentRecords[currentModalIndex]);
-          document.getElementById("modalViewContent").classList.remove("hidden");
-          document.getElementById("licModalForm").classList.add("hidden");
-          document.getElementById("modalEditBtn").classList.remove("hidden");
-          document.getElementById("modalSaveBtn").classList.add("hidden");
-        }
-      }).catch(function(error) {
-        btn.innerText = "Save Changes"; btn.disabled = false;
-        alert(error.message || "Error updating client sheet.");
-      });
-    }
-
-    function detailRow(label, value, mode) {
-      const labelClass = mode === "print" ? "w-28" : "w-40";
-      const rowClass = mode === "print"
-        ? "pdf-detail-row flex border-b border-slate-200 py-0.5 gap-2 min-w-0 leading-tight pdf-keep-together"
-        : "flex border-b border-slate-200 py-1.5 gap-3 min-w-0";
-      return `
-        <div class="${rowClass}" style="break-inside: avoid; page-break-inside: avoid;">
-          <div class="${labelClass} shrink-0 font-bold text-slate-700">${escapeHtml(label)}</div>
-          <div class="flex-1 text-slate-950 break-words">${escapeHtml(cleanValue(value))}</div>
-        </div>`;
-    }
-
-    function preparePrintArea() {
-      const record = cachedAgentRecords.find(r => r.rowNum == document.getElementById("rowNumField").value) || cachedAgentRecords[currentModalIndex] || {};
-      const photo = getRecordPhoto(record);
-      const sign = getRecordSign(record);
-      const detailsHtml = buildAllDetailsHtml(record, "print");
-
-      const printArea = document.getElementById("printArea");
-      printArea.innerHTML = `
-        <div class="pdf-document p-4 bg-white text-black font-sans text-[10px] leading-tight">
-          <div class="pdf-page border-2 border-slate-900 p-4 relative">
-            <div class="flex justify-between gap-4 border-b-2 border-slate-900 pb-3 pdf-keep-together" style="break-inside: avoid; page-break-inside: avoid;">
-              <div>
-                <h1 class="pdf-title text-xl font-black tracking-wide">CLIENT DETAILS APPLICATION FORM</h1>
-                <p class="pdf-subtitle text-[10px] font-bold uppercase mt-1">Life Insurance Corporation Digital Proposal Record</p>
-                <h2 class="pdf-client-name text-lg font-black mt-3">${escapeHtml(cleanValue(record.name))}</h2>
-                <p class="text-[11px] mt-1">${escapeHtml(formatAddress(record))}</p>
-                <p class="text-[11px] mt-2"><b>Generated:</b> ${escapeHtml(new Date().toLocaleDateString("en-IN"))}</p>
-              </div>
-              <div class="border border-slate-500 flex items-center justify-center bg-slate-50 text-[10px] text-center overflow-hidden shrink-0" style="width: 92px; height: 116px;">
-                ${photo ? `<img src="${escapeHtml(photo)}" style="max-width: 86px; max-height: 110px; width: auto; height: auto; object-fit: contain;" alt="Client Photo">` : "CLIENT PHOTO"}
-              </div>
-            </div>
-
-            <div class="space-y-2 mt-3">${detailsHtml}</div>
-
-            <div class="pdf-signature-row grid grid-cols-2 gap-8 mt-8 items-end text-center text-[10px] font-bold pdf-keep-together" style="break-inside: avoid; page-break-inside: avoid;">
-              <div class="pt-10 border-t border-black">Agent Authorized Seal / Signature</div>
-              <div>
-                <div class="h-16 border-b border-black flex items-end justify-center mb-2">
-                  ${sign ? `<img src="${escapeHtml(sign)}" class="max-h-12 object-contain" alt="Client Signature">` : ""}
-                </div>
-                Policyholder Signature
-              </div>
-            </div>
-          </div>
-        </div>`;
-    }
-
-    function printSingleRecord() {
-      preparePrintArea();
-      const element = document.getElementById('printArea');
-      element.classList.add('print-mode');
-      element.classList.remove('hidden');
-      window.print();
-      setTimeout(() => {
-        element.classList.add('hidden');
-        element.classList.remove('print-mode');
-      }, 500);
-    }
-
-    function toggleShareMenu() {
-      const menu = document.getElementById("shareMenu");
-      if (menu) menu.classList.toggle("hidden");
-    }
-
-    function closeShareMenu() {
-      const menu = document.getElementById("shareMenu");
-      if (menu) menu.classList.add("hidden");
-    }
-
-    function getCurrentRecord() {
-      return cachedAgentRecords.find(r => r.rowNum == document.getElementById("rowNumField").value) || cachedAgentRecords[currentModalIndex] || {};
-    }
-
-    function getPdfOptions(clientName) {
-      return {
-        margin: 0.25,
-        filename: `LIC_Record_${String(clientName || "Client").replace(/\s+/g, '_')}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, scrollY: 0, backgroundColor: "#ffffff" },
-        pagebreak: { mode: ['css', 'legacy'], avoid: ['.pdf-keep-together', 'section', 'tr'] },
-        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
-      };
-    }
-
-    function ensurePdfLibrary() {
-      if (typeof html2pdf !== "undefined") return true;
-      alert("PDF library load hoyni. Internet connection check korun, tarpor abar try korun.");
-      return false;
-    }
-
-    function safeFilePart(value) {
-      return String(value || "Client").trim().replace(/[^\w-]+/g, "_").replace(/^_+|_+$/g, "") || "Client";
-    }
-
-    function getShareBaseName(clientName) {
-      return `LIC_Record_${safeFilePart(clientName)}`;
-    }
-
-    async function createClientShareFile(record) {
-      if (!ensurePdfLibrary()) return null;
-
-      const clientName = record.name || "Client";
-      const baseName = getShareBaseName(clientName);
-      const element = document.getElementById("printArea");
-      preparePrintArea();
-      element.classList.remove("hidden");
-
-      try {
-        const pdfWorker = html2pdf().set(getPdfOptions(clientName)).from(element);
-        const pdfBlob = await pdfWorker.outputPdf("blob");
-
-        return new File([pdfBlob], `${baseName}.pdf`, { type: "application/pdf" });
-      } finally {
-        element.classList.add("hidden");
-      }
-    }
-
-    function getWhatsAppUrl(record, filesCreated) {
-      const clientName = record.name || "Client";
-      const clientMobile = String(record.mobileNo || record.whatsapp || "").replace(/\D/g, "");
-      const message = encodeURIComponent(
-        filesCreated
-          ? `Hello ${clientName}, LIC record PDF is ready. Please check the attached file.`
-          : `Hello ${clientName}, LIC record PDF is ready.`
-      );
-      if (!clientMobile) return `https://wa.me/?text=${message}`;
-
-      const whatsappNumber = clientMobile.length === 10 ? `91${clientMobile}` : clientMobile;
-      return `https://wa.me/${whatsappNumber}?text=${message}`;
-    }
-
-    function downloadPdfAndOpenWhatsApp(file, record) {
-      downloadBlob(file, file.name);
-      const whatsappUrl = getWhatsAppUrl(record, true);
-      setTimeout(() => window.open(whatsappUrl, "_blank"), 700);
-      alert("PDF download hocche. WhatsApp khule gele downloaded PDF manually attach korun.");
-    }
-
-    async function shareViaWhatsApp() {
-      closeShareMenu();
-
-      const record = getCurrentRecord();
-      if (!record || Object.keys(record).length === 0) {
-        alert("No client record selected.");
-        return;
-      }
-
-      const shareBtn = document.getElementById("modalShareBtn");
-      const originalText = shareBtn ? shareBtn.innerText : "";
-      if (shareBtn) {
-        shareBtn.innerText = "Preparing...";
-        shareBtn.disabled = true;
-      }
-
-      try {
-        const file = await createClientShareFile(record);
-        if (!file) return;
-        const shareData = {
-          title: `LIC Record - ${record.name || "Client"}`,
-          text: "LIC record PDF.",
-          files: [file]
-        };
-
-        if (navigator.share && navigator.canShare?.(shareData)) {
-          try {
-            await navigator.share(shareData);
-            return;
-          } catch (shareError) {
-            console.warn("Direct WhatsApp file share failed, using download fallback:", shareError);
-          }
-        }
-
-        downloadPdfAndOpenWhatsApp(file, record);
-      } catch (error) {
-        console.error("WhatsApp sharing failed:", error);
-        alert((error && error.message) ? error.message : "WhatsApp share possible holo na. Please try again.");
-      } finally {
-        if (shareBtn) {
-          shareBtn.innerText = originalText;
-          shareBtn.disabled = false;
-        }
-      }
-    }
-
-    function downloadClientPdf() {
-      if (!ensurePdfLibrary()) return;
-
-      preparePrintArea();
-      const record = getCurrentRecord();
-      const element = document.getElementById("printArea");
-      element.classList.remove("hidden");
-
-      html2pdf().set(getPdfOptions(record.name)).from(element).save().then(() => {
-        element.classList.add("hidden");
-      }).catch((error) => {
-        console.error("PDF generation failed:", error);
-        element.classList.add("hidden");
-        alert((error && error.message) ? error.message : "Unable to generate PDF. Please try Print instead.");
-      });
-    }
-
-    async function shareWithDevice() {
-      await shareViaWhatsApp();
-    }
-
-    function downloadBlob(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function sharePdfViaWhatsApp() {
-      return shareViaWhatsApp();
-    }
-    function closeModal() {
-      closeShareMenu();
-      document.getElementById("formModal").classList.add("hidden");
-    }
-
-    function logout() {
-      globalAgentId = ""; cachedAgentRecords = []; isAgentVerified = false;
-      document.getElementById("clientRegisterForm").reset();
-      document.getElementById("licModalForm").reset();
-      document.getElementById("username").value = "";
-      document.getElementById("password").value = "";
-      
-      document.getElementById("publicNav").classList.remove("hidden");
-      document.getElementById("agentNavInfo").classList.add("agent-nav-hidden");
-      
-      document.getElementById("mobilePublicGroup").classList.remove("hidden");
-      document.getElementById("mobileAgentGroup").classList.add("hidden");
-      
-      closeMobileMenu();
-      showPage('home');
-    }
-
-    // প্যান কার্ড রিয়েল-টাইম ভ্যালিডেশন এবং সরাসরি ইরর প্রদর্শন
-    document.getElementById("panNoInput").addEventListener("input", function (e) {
-      let value = e.target.value.toUpperCase();
-      value = value.replace(/[^A-Z0-9]/g, '');
-      e.target.value = value;
-
-      const panError = document.getElementById("panError");
-      const panPattern = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
-
-      if (value.length === 0) {
-        panError.classList.add("hidden");
-        e.target.classList.remove("border-red-500", "bg-red-50");
-        e.target.classList.add("border-gray-300");
-        return;
-      }
-
-      if (value.length === 10) {
-        if (!panPattern.test(value)) {
-          panError.classList.remove("hidden");
-          e.target.classList.add("border-red-500", "bg-red-50");
-        } else {
-          panError.classList.add("hidden");
-          e.target.classList.remove("border-red-500", "bg-red-50");
-          e.target.classList.add("border-green-500");
-        }
-      } else {
-        panError.classList.add("hidden");
-        e.target.classList.remove("border-red-500", "bg-red-50", "border-green-500");
-      }
-    });
-
-
-  </script>
+  <script src="index.js"></script>
 </body>
 </html>
