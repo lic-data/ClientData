@@ -816,11 +816,8 @@
 
   <script>
     (function protectPageSource() {
-      var blockedMessage = "This action is disabled for security.";
-
       document.addEventListener("contextmenu", function(event) {
         event.preventDefault();
-        alert(blockedMessage);
       });
 
       document.addEventListener("keydown", function(event) {
@@ -840,7 +837,6 @@
         if (blocked) {
           event.preventDefault();
           event.stopPropagation();
-          alert(blockedMessage);
           return false;
         }
       }, true);
