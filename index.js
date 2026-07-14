@@ -23,7 +23,7 @@
     let currentProspectModalIndex = -1;
     let loginMode = "agent";
     let isPublicProspectAgentVerified = false;
-    let APPS_SCRIPT_WEB_APP_URL = localStorage.getItem("LIC_APPS_SCRIPT_WEB_APP_URL") || "https://script.google.com/macros/s/AKfycbxY2E2VPW14IDqsaHJu_XABIfmCqWVYJLwMmo7W1-Tbfc8IvAEWcTVz80mh9-VblDL-/exec";
+    let APPS_SCRIPT_WEB_APP_URL = localStorage.getItem("LIC_APPS_SCRIPT_WEB_APP_URL") || "https://script.google.com/macros/s/AKfycbz6nru433fnJ9F7SQWrpqkujwBoGiApO3NgITkZP18T_xOm-XYQAODGjtri7mTP0a8/exec";
 
     function isGoogleScriptRuntime() {
       return typeof google !== "undefined" && google.script && google.script.run;
