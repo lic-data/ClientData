@@ -1,4 +1,4 @@
-﻿
+
 
         // à¦«à¦°à§à¦®à§‡à¦° à¦¨à¦¿à¦°à§à¦¦à¦¿à¦·à§à¦Ÿ à¦«à¦¿à¦²à§à¦¡à§‡ à¦Ÿà¦¾à¦‡à¦ª à¦•à¦°à¦¾à¦° à¦¸à¦¾à¦¥à§‡ à¦¸à¦¾à¦¥à§‡ à¦¬à§œ à¦¹à¦¾à¦¤à§‡à¦° à¦…à¦•à§à¦·à¦°à§‡ à¦•à¦¨à¦­à¦¾à¦°à§à¦Ÿ à¦•à¦°à¦¾à¦° à¦²à¦œà¦¿à¦•
     document.addEventListener("input", function (e) {
@@ -23,7 +23,7 @@
     let currentProspectModalIndex = -1;
     let loginMode = "agent";
     let isPublicProspectAgentVerified = false;
-    let APPS_SCRIPT_WEB_APP_URL = localStorage.getItem("LIC_APPS_SCRIPT_WEB_APP_URL") || "https://script.google.com/macros/s/AKfycbz6nru433fnJ9F7SQWrpqkujwBoGiApO3NgITkZP18T_xOm-XYQAODGjtri7mTP0a8/exec";
+    let APPS_SCRIPT_WEB_APP_URL = localStorage.getItem("LIC_APPS_SCRIPT_WEB_APP_URL") || "https://script.google.com/macros/s/AKfycbxQE2dqSVOv7zaBhJaNKoWNPuUQ18_x9B-G9hIgBnmRTYSuHcmGXSOisuo4dQwH5qWq/exec";
 
     function isGoogleScriptRuntime() {
       return typeof google !== "undefined" && google.script && google.script.run;
